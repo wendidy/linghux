@@ -18,7 +18,7 @@ export default function Commission() {
       keywords="watercolor painting commission, custom watercolor painting, Wendy Zhang commission"
       jsonLd={jsonLd}
       heading="Commission a Painting"
-      intro="Have a place, memory, or idea you would love to see in watercolor? Tell me a little about it below (size, where do you want it shipped), and I’ll be in touch to discuss your commission."
+      intro="Have a place, memory, or idea you would love to see in watercolor? Tell me a little about it below (size, where do you want it shipped), and I’ll be in touch to discuss your commission. Prices start at 105USD."
     />
   )
 }
