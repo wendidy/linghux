@@ -32,7 +32,7 @@ const { mockStripeInstance } = vi.hoisted(() => {
   }
 })
 
-vi.mock('../gelato.js', async (importOriginal) => {
+vi.mock('../../src/server/api/gelato.js', async (importOriginal) => {
   const actual = await importOriginal()
   return {
     ...actual,
@@ -49,7 +49,7 @@ vi.mock('stripe', () => ({
   default: vi.fn(() => mockStripeInstance),
 }))
 
-vi.mock('../stripeProducts.js', () => ({
+vi.mock('../../src/server/api/stripeProducts.js', () => ({
   fetchPricesByItemIds: vi.fn(),
   fetchPricesByItemIdsAndCurrency: vi.fn(),
   normalizeItemIds: vi.fn((ids) => {
@@ -58,16 +58,16 @@ vi.mock('../stripeProducts.js', () => ({
   }),
 }))
 
-vi.mock('../inventory.js', () => ({
+vi.mock('../../src/server/api/inventory.js', () => ({
   reserveInventory: vi.fn(),
   releaseReservations: vi.fn(),
   reservationExpiresAt: vi.fn(() => new Date('2030-01-01T00:31:00.000Z')),
 }))
 
 import handler from '../checkout.js'
-import { fetchPricesByItemIds, fetchPricesByItemIdsAndCurrency } from '../stripeProducts.js'
-import { reserveInventory, releaseReservations, reservationExpiresAt } from '../inventory.js'
-import { quoteGelato } from '../gelato.js'
+import { fetchPricesByItemIds, fetchPricesByItemIdsAndCurrency } from '../../src/server/api/stripeProducts.js'
+import { reserveInventory, releaseReservations, reservationExpiresAt } from '../../src/server/api/inventory.js'
+import { quoteGelato } from '../../src/server/api/gelato.js'
 
 describe('Checkout API Handler', () => {
   let req, res

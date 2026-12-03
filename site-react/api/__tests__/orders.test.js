@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { upsertCompletedOrder } from '../orders.js'
+import { upsertCompletedOrder } from '../../src/server/api/orders.js'
 
 // Mock db.js
-vi.mock('../db.js', () => ({
+vi.mock('../../src/server/api/db.js', () => ({
   withClient: vi.fn(async (callback) => {
     const mockClient = {
       query: vi.fn(async (sql, params) => {
@@ -23,7 +23,7 @@ vi.mock('../db.js', () => ({
   }),
 }))
 
-import { withClient } from '../db.js'
+import { withClient } from '../../src/server/api/db.js'
 
 describe('Orders', () => {
   beforeEach(() => {

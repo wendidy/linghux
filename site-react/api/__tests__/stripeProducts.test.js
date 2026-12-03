@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   fetchPricesByItemIds,
   fetchPricesByItemIdsAndCurrency,
-} from '../stripeProducts.js'
+} from '../../src/server/api/stripeProducts.js'
 import {
   GELATO_OPEN_EDITION_SIZES,
   getGelatoVariantForSize,

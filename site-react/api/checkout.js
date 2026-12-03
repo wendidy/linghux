@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import Stripe from 'stripe'
-import { fetchPricesByItemIdsAndCurrency, normalizeItemIds } from './stripeProducts.js'
-import { reserveInventory, releaseReservations, reservationExpiresAt } from './inventory.js'
+import { fetchPricesByItemIdsAndCurrency, normalizeItemIds } from '../src/server/api/stripeProducts.js'
+import { reserveInventory, releaseReservations, reservationExpiresAt } from '../src/server/api/inventory.js'
 import { catalogCategoryFor, inventoryCapFor } from '../src/server/catalogInventory.js'
 import {
   MAX_ITEM_IDS,
@@ -10,15 +10,15 @@ import {
   isValidItemId,
   normalizeCurrency,
   withApiSecurity,
-} from './security.js'
-import { studioZoneForCountry } from './shippingRates.js'
+} from '../src/server/api/security.js'
+import { studioZoneForCountry } from '../src/server/api/shippingRates.js'
 import { catalogFulfillmentFor } from '../src/server/catalogInventory.js'
 import { items as catalogItems } from '../src/data/portfolio.js'
 import {
   getGelatoPrintFiles,
   quoteGelato,
   selectGelatoShipmentMethod,
-} from './gelato.js'
+} from '../src/server/api/gelato.js'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 

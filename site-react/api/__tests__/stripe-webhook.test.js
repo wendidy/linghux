@@ -28,22 +28,22 @@ vi.mock('stripe', () => ({
   default: vi.fn(() => mockStripeInstance),
 }))
 
-vi.mock('../inventory.js', () => ({
+vi.mock('../../src/server/api/inventory.js', () => ({
   finalizeReservations: vi.fn(),
   releaseReservations: vi.fn(),
 }))
 
-vi.mock('../orders.js', () => ({
+vi.mock('../../src/server/api/orders.js', () => ({
   upsertCompletedOrder: vi.fn(),
   markOrderNotificationSent: vi.fn(),
   markOrderNotificationFailed: vi.fn(),
 }))
 
-vi.mock('../orderNotifications.js', () => ({
+vi.mock('../../src/server/api/orderNotifications.js', () => ({
   sendOrderNotification: vi.fn(),
 }))
 
-vi.mock('../gelato.js', async (importOriginal) => {
+vi.mock('../../src/server/api/gelato.js', async (importOriginal) => {
   const actual = await importOriginal()
   return {
     ...actual,
@@ -55,21 +55,21 @@ vi.mock('../gelato.js', async (importOriginal) => {
   }
 })
 
-vi.mock('../fulfillments.js', () => ({
+vi.mock('../../src/server/api/fulfillments.js', () => ({
   getFulfillment: vi.fn(),
   upsertFulfillment: vi.fn(),
 }))
 
 import handler from '../stripe-webhook.js'
-import { finalizeReservations, releaseReservations } from '../inventory.js'
+import { finalizeReservations, releaseReservations } from '../../src/server/api/inventory.js'
 import {
   upsertCompletedOrder,
   markOrderNotificationSent,
   markOrderNotificationFailed,
-} from '../orders.js'
-import { sendOrderNotification } from '../orderNotifications.js'
-import { createGelatoOrder } from '../gelato.js'
-import { getFulfillment, upsertFulfillment } from '../fulfillments.js'
+} from '../../src/server/api/orders.js'
+import { sendOrderNotification } from '../../src/server/api/orderNotifications.js'
+import { createGelatoOrder } from '../../src/server/api/gelato.js'
+import { getFulfillment, upsertFulfillment } from '../../src/server/api/fulfillments.js'
 
 describe('Stripe Webhook Handler', () => {
   let req, res

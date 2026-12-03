@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { getGelatoPrintPath } from '../src/data/gelatoProducts.js'
+import { getGelatoPrintPath } from '../../data/gelatoProducts.js'
 
 const FILE_URL_TTL_SECONDS = 24 * 60 * 60
 

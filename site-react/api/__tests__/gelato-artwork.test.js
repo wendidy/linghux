@@ -7,7 +7,7 @@ vi.mock('@vercel/blob', () => ({
 
 import handler from '../gelato-artwork.js'
 import { get } from '@vercel/blob'
-import { getGelatoPrintFiles } from '../gelatoPrintFiles.js'
+import { getGelatoPrintFiles } from '../../src/server/api/gelatoPrintFiles.js'
 
 class MockResponse extends Writable {
   constructor() {

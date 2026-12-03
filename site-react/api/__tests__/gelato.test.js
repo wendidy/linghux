@@ -4,8 +4,8 @@ import {
   getGelatoPrintFiles,
   quoteGelato,
   selectGelatoShipmentMethod,
-} from '../gelato.js'
-import { verifyGelatoPrintFileRequest } from '../gelatoPrintFiles.js'
+} from '../../src/server/api/gelato.js'
+import { verifyGelatoPrintFileRequest } from '../../src/server/api/gelatoPrintFiles.js'
 import { getGelatoPrintPath } from '../../src/data/gelatoProducts.js'
 
 describe('Gelato API helpers', () => {

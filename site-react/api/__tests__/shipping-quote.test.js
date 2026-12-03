@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../gelato.js', async (importOriginal) => {
+vi.mock('../../src/server/api/gelato.js', async (importOriginal) => {
   const actual = await importOriginal()
   return {
     ...actual,
@@ -13,7 +13,7 @@ vi.mock('../gelato.js', async (importOriginal) => {
 })
 
 import handler from '../shipping-quote.js'
-import { getGelatoPrintFiles, quoteGelato } from '../gelato.js'
+import { getGelatoPrintFiles, quoteGelato } from '../../src/server/api/gelato.js'
 
 describe('Shipping quote API', () => {
   let req

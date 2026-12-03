@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
-import { getFulfillmentByProviderOrderId, upsertFulfillment } from './fulfillments.js'
-import { withClient } from './db.js'
-import { withApiSecurity } from './security.js'
+import { getFulfillmentByProviderOrderId, upsertFulfillment } from '../src/server/api/fulfillments.js'
+import { withClient } from '../src/server/api/db.js'
+import { withApiSecurity } from '../src/server/api/security.js'
 
 function secureSecretMatch(received, expected) {
   if (!received || !expected) return false

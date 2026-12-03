@@ -5,9 +5,9 @@ import {
   getGelatoPrintFiles,
   quoteGelato,
   selectGelatoShipmentMethod,
-} from './gelato.js'
-import { EXTRA_ITEM_ADD_ON, STUDIO_RATES, studioZoneForCountry } from './shippingRates.js'
-import { MAX_ITEM_IDS, invalidItemIds, normalizeCurrency, withApiSecurity } from './security.js'
+} from '../src/server/api/gelato.js'
+import { EXTRA_ITEM_ADD_ON, STUDIO_RATES, studioZoneForCountry } from '../src/server/api/shippingRates.js'
+import { MAX_ITEM_IDS, invalidItemIds, normalizeCurrency, withApiSecurity } from '../src/server/api/security.js'
 
 function findCatalogVariant(itemId) {
   for (const item of catalogItems) {

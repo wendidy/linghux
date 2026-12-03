@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream'
 import { get } from '@vercel/blob'
-import { verifyGelatoPrintFileRequest } from './gelatoPrintFiles.js'
-import { withApiSecurity } from './security.js'
+import { verifyGelatoPrintFileRequest } from '../src/server/api/gelatoPrintFiles.js'
+import { withApiSecurity } from '../src/server/api/security.js'
 
 async function gelatoArtworkHandler(req, res) {
   if (!process.env.GELATO_FILE_URL_SECRET) {

@@ -259,7 +259,7 @@ const limitedEditionPrints = [
     id: 'mountSanitas',
     category: 'limited-edition-prints',
     title: 'Mount Sanitas | Set of 2 Panels',
-    size: ['8x10', '16x20'],
+    size: ['8x10', '17x22'],
     date: '2024-11-15',
     location: 'Boulder, Colorado, USA',
     image: '/images/mountSanitas/mountSanitas4.png',
