@@ -149,6 +149,30 @@ The order email includes:
 * items ordered
 * paid total
 
+## Gelato open-edition prints
+
+Open-edition print sizes and Gelato product UIDs are defined in `src/data/gelatoProducts.js`. Create **one active Stripe product per available size**, named exactly `Gelato:open-edition-prints:<size>` (for example, `Gelato:open-edition-prints:8x10`). All artworks with that size use the same Stripe product and price; do not create artwork-specific Stripe products. Each artwork only offers the sizes listed in `src/data/portfolio.js`. Set the product's default price to the USD price; add any other accepted currency prices to that same product.
+
+The Gelato integration uses server-side Vercel environment variables:
+
+* `GELATO_API_KEY` — Gelato API key; never put this in frontend code.
+* `GELATO_FILE_URL_SECRET` — random signing secret used to create expiring download links for Gelato. Generate a different secret for Preview and Production; keep it only in Vercel environment variables.
+* `GELATO_ORDER_TYPE` — defaults to `draft` for safety. Keep it as `draft` while testing; only set to `order` after verifying a test draft and intentionally enabling paid production fulfillment.
+* `GELATO_API_BASE_URL` — optional; defaults to Gelato's v4 order API.
+
+Print-ready JPGs are stored in the connected private Vercel Blob store `gelato-artwork`. The store must be connected to the Vercel project/environment running the API; the Blob SDK reads private files server-side. The Blob paths are relative to the store root, with one folder per artwork:
+
+```text
+dreamLake/dreamLake-5r.jpg   # 5x7
+dreamLake/dreamLake-4x5.jpg  # 8x10 and 16x20
+dreamLake/dreamLake-3x4.jpg  # 12x16 (Dream Lake now offers this size)
+dreamLake/dreamLake-2x3.jpg  # 12x18 and 24x36
+```
+
+Use the same naming convention for other artwork IDs (for example, `petitPalais/petitPalais-4x5.jpg`). The 12x16 size uses a 3:4 file. Never make this Blob public. `/api/gelato-artwork` serves a private file only through a signed, expiring URL generated server-side for Gelato.
+
+To test Dream Lake safely, connect the private Blob store to the Vercel project, configure `GELATO_API_KEY` and `GELATO_FILE_URL_SECRET` in Preview, use Stripe test-mode products/prices, keep `GELATO_ORDER_TYPE=draft`, and complete a test checkout. Confirm the shipping quote and review the resulting draft in Gelato before considering production activation. Studio shipping amounts remain unset placeholders until rates are chosen.
+
 ## 📬 Newsletter (Beehiiv)
 
 * Platform: Beehiiv

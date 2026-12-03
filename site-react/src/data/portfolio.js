@@ -1,3 +1,8 @@
+import {
+  getGelatoPrintRatioForSize,
+  getGelatoVariantForSize,
+} from './gelatoProducts.js'
+
 function gallery(dir, fileNames) {
   return fileNames.map((fileName) => `/images/${dir}/${fileName}`)
 }
@@ -18,14 +23,25 @@ function variantIdFor(artworkId, category, size) {
 }
 
 function buildPrintVariants(item) {
-  const sizes = Array.isArray(item.size) ? item.size.filter(Boolean) : []
+  const sizes = Array.isArray(item.size) ? [...new Set(item.size.filter(Boolean))] : []
   if (!PRINT_CATEGORIES.has(item.category) || !item.id || sizes.length === 0) return null
 
-  return sizes.map((size) => ({
-    id: variantIdFor(item.id, item.category, size),
-    size,
-    framedSize: item.framedSize,
-  }))
+  return sizes.map((size) => {
+    const gelatoVariant = item.category === 'open-edition-prints'
+      ? getGelatoVariantForSize(size)
+      : null
+
+    return {
+      id: variantIdFor(item.id, item.category, size),
+      size,
+      framedSize: item.framedSize,
+      fulfillment: item.category === 'open-edition-prints' ? 'gelato' : 'studio',
+      gelatoProductUid: gelatoVariant?.productUid || null,
+      gelatoPrintFileRatio: gelatoVariant ? getGelatoPrintRatioForSize(size) : null,
+      printFileKey: gelatoVariant ? null : null,
+      shippingClass: gelatoVariant ? 'print-small' : 'print-medium',
+    }
+  })
 }
 
 const originals = [ 
@@ -243,7 +259,7 @@ const limitedEditionPrints = [
     id: 'mountSanitas',
     category: 'limited-edition-prints',
     title: 'Mount Sanitas | Set of 2 Panels',
-    size: ['8x10', '17x22'],
+    size: ['8x10', '16x20'],
     date: '2024-11-15',
     location: 'Boulder, Colorado, USA',
     image: '/images/mountSanitas/mountSanitas4.png',
@@ -259,7 +275,7 @@ const openEditionPrints = [
     id: 'dreamLake',
     category: 'open-edition-prints',
     title: 'Dream Lake',
-    size: ['8x10', '11x17','13x19', '17x22'],
+    size: ['8x10', '12x16', '12x18', '16x20'],
     date: '2024-09-08',
     location: 'Rocky Mountain National Park, Colorado, USA',
     image: '/images/dreamLake/dreamLake.jpg',
@@ -270,7 +286,7 @@ const openEditionPrints = [
     id: 'sidney',
     category: 'open-edition-prints',
     title: 'Sidney',
-    size: ['8x10', '11x17','13x19', '17x22'],
+    size: ['8x10', '12x18', '16x20'],
     date: '2022-08-26',
     location: 'Sidney, BC, Canada',
     image: '/images/sidney/sidney.jpg',
@@ -280,7 +296,7 @@ const openEditionPrints = [
     id: 'peleeIsland',
     category: 'open-edition-prints',
     title: 'Pelee Island',
-    size: ['5x7','8x10','11x17','17x22'],
+    size: ['5x7','8x10','12x18','16x20'],
     date: '2024-05-19',
     location: 'Pelee Island, Ontario, Canada',
     image: '/images/peleeIsland/peleeIsland.jpg',
@@ -291,7 +307,7 @@ const openEditionPrints = [
     id: 'universityOfDenver',
     category: 'open-edition-prints',
     title: 'University of Denver',
-    size: ['8x10', '13x19','17x22'],
+    size: ['8x10', '12x18','16x20'],
     date: '2024-11-15',
     location: 'Denver, Colorado, USA',
     image: '/images/universityOfDenver/universityOfDenver.jpg',
@@ -302,7 +318,7 @@ const openEditionPrints = [
     id: 'waldenPonds',
     category: 'open-edition-prints',
     title: 'Walden Ponds',
-    size: ['8x10', '11x17','13x19'],
+    size: ['8x10', '12x18'],
     date: '2024-09-28',
     location: 'Boulder, Colorado, USA',
     image: '/images/waldenPonds/waldenPonds.jpg',
@@ -313,7 +329,7 @@ const openEditionPrints = [
     id: 'goreCreek',
     category: 'open-edition-prints',
     title: 'Gore Creek',
-    size: ['8x10', '11x17','13x19'],
+    size: ['8x10', '12x18'],
     date: '2024-10-07',
     location: 'Vail, Colorado, USA',
     image: '/images/goreCreek/goreCreek.jpg',
@@ -324,7 +340,7 @@ const openEditionPrints = [
     id: 'theLaughingGoat',
     category: 'open-edition-prints',
     title: 'The Laughing Goat',
-    size: ['8x10', '11x17','13x19'],
+    size: ['8x10', '12x18'],
     date: '2024-08',
     location: 'Boulder, Colorado, USA',
     image: '/images/theLaughingGoat/theLaughingGoat.jpg',
@@ -335,7 +351,7 @@ const openEditionPrints = [
     id: 'dakotaRidgePark',
     category: 'open-edition-prints',
     title: 'Dakota Ridge Park',
-    size: ['5x7','8x10', '11x17'],
+    size: ['5x7','8x10', '12x18'],
     date: '2024-10-09',
     location: 'Boulder, Colorado, USA',
     image: '/images/dakotaRidgePark/dakotaRidgePark.jpg',
@@ -358,7 +374,7 @@ const openEditionPrints = [
     id: 'lakeOfTwoRivers',
     category: 'open-edition-prints',
     title: 'Lake of Two Rivers',
-    size: ['5x7','8x10', '11x17'],
+    size: ['5x7','8x10', '12x18'],
     date: '2023-08-28',
     medium: 'Watercolor on paper',
     location: 'Algonquin Provincial Park, Ontario, Canada',
@@ -394,7 +410,7 @@ const openEditionPrints = [
     id: 'rooseveltPark',
     category: 'open-edition-prints',
     title: 'Roosevelt Park',
-    size: ['8x10', '11x17','13x19'],
+    size: ['8x10', '12x18'],
     medium: 'Watercolor and pencil on paper',
     date: '2024-09-15',
     location: 'Longmont, CO, USA',
@@ -406,7 +422,7 @@ const openEditionPrints = [
     id: 'oxenPond',
     category: 'open-edition-prints',
     title: 'Oxen Pond',
-    size: ['8x10', '11x17','13x19', '17x22'],
+    size: ['8x10', '12x18', '16x20'],
     medium: 'Watercolor and pencil on paper',
     date: '2022-07-10',
     location: 'St John\'s, Newfoundland, Canada',
@@ -429,7 +445,7 @@ const openEditionPrints = [
     id: 'signalHill',
     category: 'open-edition-prints',
     title: 'Signal Hill',
-    size: ['8x10', '11x17','13x19'],
+    size: ['8x10', '12x18'],
     date: '2022-07-16',
     location: 'St John\'s, Newfoundland, Canada',
     image: '/images/signalHill/signalHill.jpg',
@@ -451,7 +467,7 @@ const openEditionPrints = [
     id: 'neckPoint',
     category: 'open-edition-prints',
     title: 'Neck Point',
-    size: ['8x10', '11x17','13x19'],
+    size: ['8x10', '12x18'],
     date: '2022-08-29',
     location: 'Nanaimo, British Columbia, Canada',
     image: '/images/neckPoint/neckPoint.jpg',
@@ -462,7 +478,7 @@ const openEditionPrints = [
     id: 'pacificBeach',
     category: 'open-edition-prints',
     title: 'Pacific Beach',
-    size: ['8x10', '11x17','13x19'],
+    size: ['8x10', '12x18'],
     date: '2025-05-26',
     location: 'San Diego, California, USA',
     image: '/images/pacificBeach/pacificBeach.jpg',
@@ -480,6 +496,12 @@ export const items = rawItems.map((item) => {
   const variants = buildPrintVariants(item)
   return {
     ...item,
+    fulfillment: item.category === 'open-edition-prints' ? 'gelato' : 'studio',
+    shippingClass: item.category === 'open-edition-prints'
+      ? 'print-medium'
+      : item.category === 'limited-edition-prints'
+        ? 'print-small'
+        : 'original-small',
     slug: item.id,
     defaultVariantId: variants?.[0]?.id || item.id,
     variants,

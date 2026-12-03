@@ -24,31 +24,21 @@ export default function Shipping() {
           <header>
             <h2>Shipping & Delivery</h2>
           </header>
-          <h3>Shipping</h3>
-          <p>Flat-rate tracked shipping is available for orders within Canada and the United States.</p>
-          <p><b>For global collectors</b>, please connect directly with Wendy at <a href="mailto:linghuxiaolhx@gmail.com">linghuxiaolhx@gmail.com</a> to arrange the details and instructions will be provided.</p>
-          <ul>
-            <li>Canada — CAD $20</li>
-            <li>United States — USD $25</li>
-          </ul>
+          <h3>Originals and limited edition prints</h3>
+          <p>These pieces ship directly from Wendy’s Toronto studio. Each package is tracked and insured, or the applicable insurance route will be shown before payment.</p>
+          <p>Studio shipping rates and international delivery estimates are being finalized. Until they are confirmed, the checkout will show a placeholder or a contact-for-quote option for the relevant destination.</p>
 
-          <p>Complimentary shipping is available on qualifying orders:</p>
-          <ul>
-            <li>Canada — orders over CAD $300</li>
-            <li>United States — orders over USD $250</li>
-          </ul>
-          <p>Shipping rates are automatically applied at checkout.</p>
+          <h3>Open edition prints</h3>
+          <p>Open edition prints are unsigned, made to order, and fulfilled by a print partner close to the delivery address whenever available.</p>
+          <p>Gelato shipping is quoted at checkout and will be shown separately from any studio items in the same basket.</p>
 
-          <h3>US tariff contribution</h3>
-          <p>For orders shipped to the United States, we add a 50% tariff contribution to the listed price of all artwork at checkout. This means the item portion of the order is charged at 150% of the listed price. Canadian orders are not affected.</p>
-          <p>Import charges are determined by US Customs and Border Protection and can depend on the product classification, origin, value, and the rules in effect when the shipment enters the United States. Tariff rates and exemptions may change, so the amount collected at checkout is an estimate toward these costs rather than a guarantee of the final assessment. Any additional customs duty, tax, brokerage, or carrier fee requested on delivery remains the buyer's responsibility.</p>
-          <p>For current official guidance, see <a href="https://www.cbp.gov/trade/basic-import-export/internet-purchases" target="_blank" rel="noreferrer">US Customs and Border Protection's guidance for internet purchases</a> and the <a href="https://hts.usitc.gov/" target="_blank" rel="noreferrer">US Harmonized Tariff Schedule</a>.</p>
-
-          <p>Prints and original paintings are carefully packed using archival and protective materials, originals are shipped fully insured.</p>
-          <p>Most orders are prepared and shipped within 3–7 business days.</p>
+          <h3>Duties and delivery times</h3>
+          <p>Orders outside Canada may be charged import duties or taxes by the destination country on delivery. These charges are not included in item or shipping prices.</p>
+          <p>Studio delivery estimates vary by destination and carrier. International orders typically take longer than domestic shipments. Open edition print delivery estimates are shown with the shipping quote.</p>
+          <p>Tracking is provided once an order ships. If a large original or an otherwise unquoted destination requires special handling, Wendy will confirm the route and price by email first.</p>
 
           <h3>Returns & Damaged Items</h3>
-          <p>All sales are final, with no refunds or returns. If your item arrives damaged, please contact Wendy at <a href="mailto:linghuxiaolhx@gmail.com">linghuxiaolhx@gmail.com</a> and we will find a way to make it right.</p>
+          <p>All sales are final, with no refunds or returns. If a studio item arrives damaged, contact Wendy at <a href="mailto:linghuxiaolhx@gmail.com">linghuxiaolhx@gmail.com</a> and we will find a way to make it right.</p>
           
           <h3>Customs & Duties</h3>
           <p>International customers are responsible for any customs duties or import taxes charged by their country.</p>

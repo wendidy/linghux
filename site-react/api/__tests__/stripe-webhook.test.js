@@ -43,6 +43,23 @@ vi.mock('../orderNotifications.js', () => ({
   sendOrderNotification: vi.fn(),
 }))
 
+vi.mock('../gelato.js', async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    createGelatoOrder: vi.fn(),
+    getGelatoPrintFiles: vi.fn(() => [{
+      type: 'default',
+      url: 'https://files.example.test/dream-lake.pdf',
+    }]),
+  }
+})
+
+vi.mock('../fulfillments.js', () => ({
+  getFulfillment: vi.fn(),
+  upsertFulfillment: vi.fn(),
+}))
+
 import handler from '../stripe-webhook.js'
 import { finalizeReservations, releaseReservations } from '../inventory.js'
 import {
@@ -51,6 +68,8 @@ import {
   markOrderNotificationFailed,
 } from '../orders.js'
 import { sendOrderNotification } from '../orderNotifications.js'
+import { createGelatoOrder } from '../gelato.js'
+import { getFulfillment, upsertFulfillment } from '../fulfillments.js'
 
 describe('Stripe Webhook Handler', () => {
   let req, res
@@ -58,6 +77,7 @@ describe('Stripe Webhook Handler', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_123'
+    delete process.env.GELATO_ORDER_TYPE
 
     mockStripeInstance.webhooks.constructEvent.mockReturnValue({})
     mockStripeInstance.checkout.sessions.listLineItems.mockResolvedValue({
@@ -74,6 +94,9 @@ describe('Stripe Webhook Handler', () => {
       enabled: false,
       sent: false,
     })
+    getFulfillment.mockResolvedValue(null)
+    upsertFulfillment.mockResolvedValue({})
+    createGelatoOrder.mockResolvedValue({ id: 'gelato-order-123' })
 
     req = {
       method: 'POST',
@@ -142,6 +165,76 @@ describe('Stripe Webhook Handler', () => {
   })
 
   describe('checkout.session.completed event', () => {
+    it('submits Gelato fulfillment as a draft with printable files and the quoted method', async () => {
+      mockStripeInstance.webhooks.constructEvent.mockReturnValueOnce({
+        type: 'checkout.session.completed',
+        data: {
+          object: {
+            id: 'cs_test_gelato',
+            payment_status: 'paid',
+            currency: 'usd',
+            metadata: {
+              gelato_items: JSON.stringify([{
+                itemId: 'dreamLake:open-edition-prints:8x10',
+                quantity: 1,
+                gelatoProductUid: 'flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver',
+              }]),
+              gelato_shipping_cents: '1250',
+              gelato_shipment_method_uid: 'standard',
+            },
+          },
+        },
+      })
+      mockStripeInstance.checkout.sessions.listLineItems.mockResolvedValueOnce({ data: [] })
+      upsertCompletedOrder.mockResolvedValueOnce({
+        id: 'cs_test_gelato',
+        customerName: 'Dream Lake Buyer',
+        customerEmail: 'buyer@example.test',
+        shippingAddress: {
+          line1: '123 Test Street',
+          city: 'Boulder',
+          state: 'CO',
+          postal_code: '80302',
+          country: 'US',
+        },
+        notifiedAt: '2024-01-01T00:00:00Z',
+      })
+
+      await handler(req, res)
+
+      expect(createGelatoOrder).toHaveBeenCalledWith({
+        orderType: 'draft',
+        orderReferenceId: 'cs_test_gelato',
+        customerReferenceId: 'cs_test_gelato',
+        shipmentMethodUid: 'standard',
+        shippingAddress: {
+          firstName: 'Dream',
+          lastName: 'Lake Buyer',
+          email: 'buyer@example.test',
+          phone: '',
+          addressLine1: '123 Test Street',
+          addressLine2: '',
+          city: 'Boulder',
+          state: 'CO',
+          postCode: '80302',
+          country: 'US',
+        },
+        items: [{
+          itemReferenceId: 'dreamLake:open-edition-prints:8x10',
+          productUid: 'flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver',
+          quantity: 1,
+          files: [{
+            type: 'default',
+            url: 'https://files.example.test/dream-lake.pdf',
+          }],
+        }],
+      })
+      expect(upsertFulfillment).toHaveBeenLastCalledWith('cs_test_gelato', expect.objectContaining({
+        providerOrderId: 'gelato-order-123',
+        status: 'submitted',
+      }))
+    })
+
     it('should handle completed checkout session', async () => {
       mockStripeInstance.webhooks.constructEvent.mockReturnValueOnce({
         type: 'checkout.session.completed',

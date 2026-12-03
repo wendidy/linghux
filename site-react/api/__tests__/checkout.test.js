@@ -2,10 +2,22 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 // Set environment before importing handler
 process.env.STRIPE_SECRET_KEY = 'sk_test_mock_key'
+process.env.STUDIO_CA_FREE_SHIPPING_RATE_ID = 'shr_test_ca_free'
+process.env.STUDIO_CA_PAID_SHIPPING_RATE_ID = 'shr_test_ca_paid'
+process.env.STUDIO_CA_FREE_SHIPPING_THRESHOLD_CENTS = '30000'
+process.env.STUDIO_US_FREE_SHIPPING_RATE_ID = 'shr_test_us_free'
+process.env.STUDIO_US_PAID_SHIPPING_RATE_ID = 'shr_test_us_paid'
+process.env.STUDIO_US_FREE_SHIPPING_THRESHOLD_CENTS = '25000'
 process.env.DATABASE_URL = 'postgresql://test:test@localhost/test'
 
 // Create mock instance before vi.mock so it's reused
 const { mockStripeInstance } = vi.hoisted(() => {
+  process.env.STUDIO_CA_FREE_SHIPPING_RATE_ID = 'shr_test_ca_free'
+  process.env.STUDIO_CA_PAID_SHIPPING_RATE_ID = 'shr_test_ca_paid'
+  process.env.STUDIO_CA_FREE_SHIPPING_THRESHOLD_CENTS = '30000'
+  process.env.STUDIO_US_FREE_SHIPPING_RATE_ID = 'shr_test_us_free'
+  process.env.STUDIO_US_PAID_SHIPPING_RATE_ID = 'shr_test_us_paid'
+  process.env.STUDIO_US_FREE_SHIPPING_THRESHOLD_CENTS = '25000'
   return {
     mockStripeInstance: {
       checkout: {
@@ -17,6 +29,18 @@ const { mockStripeInstance } = vi.hoisted(() => {
         retrieve: vi.fn(),
       },
     },
+  }
+})
+
+vi.mock('../gelato.js', async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    getGelatoPrintFiles: vi.fn(() => [{
+      type: 'default',
+      url: 'https://files.example.test/dream-lake.pdf',
+    }]),
+    quoteGelato: vi.fn(),
   }
 })
 
@@ -43,6 +67,7 @@ vi.mock('../inventory.js', () => ({
 import handler from '../checkout.js'
 import { fetchPricesByItemIds, fetchPricesByItemIdsAndCurrency } from '../stripeProducts.js'
 import { reserveInventory, releaseReservations, reservationExpiresAt } from '../inventory.js'
+import { quoteGelato } from '../gelato.js'
 
 describe('Checkout API Handler', () => {
   let req, res
@@ -61,6 +86,20 @@ describe('Checkout API Handler', () => {
     fetchPricesByItemIds.mockReset()
     fetchPricesByItemIdsAndCurrency.mockReset()
     fetchPricesByItemIdsAndCurrency.mockImplementation((...args) => fetchPricesByItemIds(...args))
+    quoteGelato.mockReset()
+    quoteGelato.mockResolvedValue({
+      quotes: [{
+        shipmentMethods: [{
+          shipmentMethodUid: 'standard',
+          name: 'Standard',
+          type: 'normal',
+          price: 5,
+          currency: 'USD',
+          minDeliveryDays: 4,
+          maxDeliveryDays: 7,
+        }],
+      }],
+    })
 
     mockStripeInstance.checkout.sessions.create.mockResolvedValue({
       id: 'cs_test_123',
@@ -163,7 +202,7 @@ describe('Checkout API Handler', () => {
       expect(res.status).toHaveBeenCalledWith(400)
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
-          error: 'Shipping is only available within Canada and the United States',
+          error: 'Studio shipping is not available for this country yet',
         })
       )
       expect(fetchPricesByItemIdsAndCurrency).not.toHaveBeenCalled()
@@ -203,7 +242,7 @@ describe('Checkout API Handler', () => {
           shipping_address_collection: {
             allowed_countries: ['US'],
           },
-          shipping_options: [{ shipping_rate: 'shr_1TcEfq2VIu8UkxmlOZkXPLlw' }],
+          shipping_options: [{ shipping_rate: 'shr_test_us_free' }],
         })
       )
       expect(call.payment_intent_data).toEqual(
@@ -258,55 +297,50 @@ describe('Checkout API Handler', () => {
       })
     })
 
-    it('should add a 50% surcharge to all non-mail-club categories, including originals', async () => {
+    it('does not apply the US studio tariff surcharge to Gelato prints', async () => {
       req.body = {
-        lineItems: [
-          {
-            id: 'dreamLake:open-edition-prints:8x10',
-            itemId: 'dreamLake:open-edition-prints:8x10',
-            category: 'open-edition-prints',
-            quantity: 1,
-          },
-          {
-            id: 'mountSanitas:limited-edition-prints:8x10',
-            itemId: 'mountSanitas:limited-edition-prints:8x10',
-            category: 'limited-edition-prints',
-            quantity: 1,
-          },
-          { id: 'original-1', category: 'originals', quantity: 1 },
-          { id: 'mail-club-1', category: 'mail-club', quantity: 1 },
-        ],
+        lineItems: [{
+          id: 'open-edition-prints:8x10',
+          itemId: 'dreamLake:open-edition-prints:8x10',
+          category: 'open-edition-prints',
+          quantity: 1,
+        }],
         currency: 'USD',
         shippingCountry: 'US',
+        postalCode: '80302',
       }
       fetchPricesByItemIds.mockResolvedValueOnce(
-        new Map([
-          ['dreamLake:open-edition-prints:8x10', { product: createMockProduct('prod_print_1'), price: { ...createMockPrice('price_print_1', 'prod_print_1'), unit_amount: 10000 } }],
-          ['mountSanitas:limited-edition-prints:8x10', { product: createMockProduct('prod_print_2'), price: { ...createMockPrice('price_print_2', 'prod_print_2'), unit_amount: 12500 } }],
-          ['original-1', { product: createMockProduct('prod_original'), price: { ...createMockPrice('price_original', 'prod_original'), unit_amount: 20000 } }],
-          ['mail-club-1', { product: createMockProduct('prod_mail_club'), price: { ...createMockPrice('price_mail_club', 'prod_mail_club'), unit_amount: 5000 } }],
-        ])
+        new Map([[
+          'open-edition-prints:8x10',
+          { product: createMockProduct('prod_print_1'), price: { ...createMockPrice('price_print_1', 'prod_print_1'), unit_amount: 10000 } },
+        ]])
       )
       reserveInventory.mockResolvedValueOnce([])
 
       await handler(req, res)
 
       const call = mockStripeInstance.checkout.sessions.create.mock.calls[0][0]
-      expect(call.line_items).toEqual([
-        {
-          price_data: { currency: 'USD', product: 'prod_print_1', unit_amount: 15000 },
-          quantity: 1,
-        },
-        {
-          price_data: { currency: 'USD', product: 'prod_print_2', unit_amount: 18750 },
-          quantity: 1,
-        },
-        {
-          price_data: { currency: 'USD', product: 'prod_original', unit_amount: 30000 },
-          quantity: 1,
-        },
-        { price: 'price_mail_club', quantity: 1 },
-      ])
+      expect(call.line_items).toEqual([{ price: 'price_print_1', quantity: 1 }])
+      expect(call.shipping_options[0].shipping_rate_data.fixed_amount).toEqual({
+        amount: 500,
+        currency: 'usd',
+      })
+      expect(quoteGelato).toHaveBeenCalledWith(
+        expect.objectContaining({
+          currency: 'USD',
+          customerReferenceId: 'linghux-checkout',
+          recipient: { country: 'US', postCode: '80302' },
+          products: [{
+            itemReferenceId: 'dreamLake:open-edition-prints:8x10',
+            productUid: 'flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver',
+            files: [{
+              type: 'default',
+              url: 'https://files.example.test/dream-lake.pdf',
+            }],
+            quantity: 1,
+          }],
+        })
+      )
     })
 
     it('should not apply the US print adjustment to Canadian orders', async () => {
@@ -319,6 +353,7 @@ describe('Checkout API Handler', () => {
         }],
         currency: 'CAD',
         shippingCountry: 'CA',
+        postalCode: 'V8W 1P6',
       }
       fetchPricesByItemIds.mockResolvedValueOnce(
         new Map([['dreamLake:open-edition-prints:8x10', {
@@ -326,6 +361,19 @@ describe('Checkout API Handler', () => {
           price: { ...createMockPrice('price_print_1', 'prod_print_1'), currency: 'CAD' },
         }]])
       )
+      quoteGelato.mockResolvedValueOnce({
+        quotes: [{
+          shipmentMethods: [{
+            shipmentMethodUid: 'standard',
+            name: 'Standard',
+            type: 'normal',
+            price: 5,
+            currency: 'CAD',
+            minDeliveryDays: 4,
+            maxDeliveryDays: 7,
+          }],
+        }],
+      })
       reserveInventory.mockResolvedValueOnce([])
 
       await handler(req, res)
@@ -347,6 +395,7 @@ describe('Checkout API Handler', () => {
         ],
         currency: 'USD',
         shippingCountry: 'US',
+        postalCode: '80302',
       }
       fetchPricesByItemIds.mockResolvedValueOnce(
         new Map([['dreamLake:open-edition-prints:8x10', createPriceEntry('prod_1')]])
@@ -465,7 +514,7 @@ describe('Checkout API Handler', () => {
         reservation_ids: '["res_123"]',
         currency: 'USD',
         shipping_country: 'US',
-        shipping_rate_id: 'shr_1TcEee2VIu8UkxmlUSw3XsDr',
+        shipping_rate_id: 'shr_test_us_paid',
         items: '[{"itemId":"item_1","quantity":1}]',
         item_count: '1',
         item_1_details: 'qty: 1 | id: item_1',
@@ -494,13 +543,13 @@ describe('Checkout API Handler', () => {
       const call = mockStripeInstance.checkout.sessions.create.mock.calls[0][0]
       expect(call.shipping_address_collection.allowed_countries).toEqual(['CA'])
       expect(call.shipping_options).toEqual([
-        { shipping_rate: 'shr_1TcEfb2VIu8UkxmlkxZowGRw' },
+        { shipping_rate: 'shr_test_ca_free' },
       ])
       expect(call.metadata).toEqual(
         expect.objectContaining({
           currency: 'CAD',
           shipping_country: 'CA',
-          shipping_rate_id: 'shr_1TcEfb2VIu8UkxmlkxZowGRw',
+          shipping_rate_id: 'shr_test_ca_free',
         })
       )
     })
@@ -526,13 +575,13 @@ describe('Checkout API Handler', () => {
 
       const call = mockStripeInstance.checkout.sessions.create.mock.calls[0][0]
       expect(call.shipping_options).toEqual([
-        { shipping_rate: 'shr_1TcEfq2VIu8UkxmlOZkXPLlw' },
+        { shipping_rate: 'shr_test_us_free' },
       ])
       expect(call.metadata).toEqual(
         expect.objectContaining({
           currency: 'USD',
           shipping_country: 'US',
-          shipping_rate_id: 'shr_1TcEfq2VIu8UkxmlOZkXPLlw',
+          shipping_rate_id: 'shr_test_us_free',
         })
       )
     })

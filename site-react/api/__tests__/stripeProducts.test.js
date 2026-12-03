@@ -1,5 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { fetchPricesByItemIds } from '../stripeProducts.js'
+import {
+  fetchPricesByItemIds,
+  fetchPricesByItemIdsAndCurrency,
+} from '../stripeProducts.js'
+import {
+  GELATO_OPEN_EDITION_SIZES,
+  getGelatoVariantForSize,
+} from '../../src/data/gelatoProducts.js'
+import { items as catalogItems } from '../../src/data/portfolio.js'
 
 describe('Stripe Products', () => {
   let mockStripe
@@ -35,6 +43,34 @@ describe('Stripe Products', () => {
   })
 
   describe('fetchPricesByItemIds', () => {
+    it('keeps print variants within the supported Gelato size set', () => {
+      expect(GELATO_OPEN_EDITION_SIZES.map((size) => getGelatoVariantForSize(size)?.productUid)).toEqual([
+        'flat_130x180-mm-5r_200-gsm-80lb-uncoated_4-0_ver',
+        'flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver',
+        'flat_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver',
+        'flat_300x450-mm-12x18-inch_200-gsm-80lb-uncoated_4-0_ver',
+        'flat_400x500-mm-16x20-inch_200-gsm-80lb-uncoated_4-0_ver',
+        'flat_600x900-mm-24x36-inch_200-gsm-80lb-uncoated_4-0_ver',
+      ])
+      const openEditionItems = catalogItems.filter((item) => item.category === 'open-edition-prints')
+
+      expect(openEditionItems.length).toBeGreaterThan(0)
+      for (const item of openEditionItems) {
+        expect(item.variants.length).toBeGreaterThan(0)
+        for (const variant of item.variants) {
+          expect(GELATO_OPEN_EDITION_SIZES).toContain(variant.size)
+        }
+      }
+
+      const dreamLake = openEditionItems.find((item) => item.id === 'dreamLake')
+      expect(dreamLake.variants.map((variant) => variant.size)).toEqual([
+        '8x10',
+        '12x16',
+        '12x18',
+        '16x20',
+      ])
+    })
+
     it('should fetch products and prices by item IDs', async () => {
       const product = mockProduct('prod_test_1')
       mockStripe.products.search.mockResolvedValueOnce({
@@ -94,6 +130,57 @@ describe('Stripe Products', () => {
         product: null,
         price: null,
       })
+    })
+
+    it('uses one shared Stripe product and price for each print size across artworks', async () => {
+      const product = mockProduct('prod_gelato_8x10')
+      const price = mockPrice('price_gelato_8x10')
+      mockStripe.products.search.mockResolvedValueOnce({ data: [product] })
+      mockStripe.prices.retrieve.mockResolvedValueOnce(price)
+
+      const result = await fetchPricesByItemIds(mockStripe, [
+        'open-edition-prints:8x10',
+        'dreamLake:open-edition-prints:8x10',
+        'sidney:open-edition-prints:8x10',
+      ])
+
+      expect(mockStripe.products.search).toHaveBeenCalledOnce()
+      expect(mockStripe.products.search).toHaveBeenCalledWith(
+        expect.objectContaining({
+          query: 'name:"Gelato:open-edition-prints:8x10" AND active:"true"',
+        })
+      )
+      expect(mockStripe.prices.retrieve).toHaveBeenCalledOnce()
+      for (const id of [
+        'open-edition-prints:8x10',
+        'dreamLake:open-edition-prints:8x10',
+        'sidney:open-edition-prints:8x10',
+      ]) {
+        expect(result.get(id)).toEqual({ product, price })
+      }
+    })
+
+    it('uses the same currency-specific size price across artwork variants', async () => {
+      const product = mockProduct('prod_gelato_12x18')
+      const price = { ...mockPrice('price_gelato_12x18_cad'), currency: 'cad' }
+      mockStripe.products.search.mockResolvedValueOnce({ data: [product] })
+      mockStripe.prices.list.mockResolvedValueOnce({ data: [price] })
+
+      const result = await fetchPricesByItemIdsAndCurrency(mockStripe, [
+        'dreamLake:open-edition-prints:12x18',
+        'sidney:open-edition-prints:12x18',
+      ], 'CAD')
+
+      expect(mockStripe.products.search).toHaveBeenCalledOnce()
+      expect(mockStripe.prices.list).toHaveBeenCalledOnce()
+      expect(mockStripe.prices.list).toHaveBeenCalledWith({
+        product: 'prod_gelato_12x18',
+        active: true,
+        currency: 'cad',
+        limit: 1,
+      })
+      expect(result.get('dreamLake:open-edition-prints:12x18').price).toBe(price)
+      expect(result.get('sidney:open-edition-prints:12x18').price).toBe(price)
     })
 
     it('should resolve price from default_price object', async () => {

@@ -107,6 +107,27 @@ async function ensureSchema(client) {
     );
   `)
   await client.query(`
+    ALTER TABLE order_items
+    ADD COLUMN IF NOT EXISTS fulfillment_id INTEGER;
+  `)
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS fulfillments (
+      id SERIAL PRIMARY KEY,
+      order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      provider TEXT NOT NULL,
+      provider_order_id TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      tracking_number TEXT,
+      tracking_url TEXT,
+      shipping_amount_cents INTEGER,
+      currency TEXT,
+      last_error TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(order_id, provider)
+    );
+  `)
+  await client.query(`
     CREATE INDEX IF NOT EXISTS order_items_order_id_idx
     ON order_items(order_id);
   `)

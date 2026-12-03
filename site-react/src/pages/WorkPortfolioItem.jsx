@@ -71,13 +71,18 @@ export default function WorkPortfolioItem({ category }) {
     !availabilityLoading &&
     typeof availability?.available === 'number' &&
     cartQuantity >= availability.available
-  const canPurchase = Boolean(selectedItemId && priceInfo && hasAvailabilityInfo)
+  const gelatoVariantAvailable = !openEdition || Boolean(
+    selectedVariant?.gelatoProductUid && selectedVariant?.gelatoPrintFileRatio
+  )
+  const canPurchase = Boolean(selectedItemId && priceInfo && hasAvailabilityInfo && gelatoVariantAvailable)
   const canSelectPrintQuantity = isPrint && !isSoldOut && !limitReachedInCart
   const canIncreaseSelectedQuantity = openEdition ||
     (limitedEdition && (maxSelectableQuantity === null || selectedQuantity < maxSelectableQuantity))
   const buttonLabel = !selectedItemId
     ? 'Unavailable'
-    : (
+    : (!gelatoVariantAvailable
+        ? 'Unavailable'
+        : (
         (priceLoading || (tracksInventory && availabilityLoading))
           ? PRICE_LABELS.loading
           : (isSoldOut
@@ -89,7 +94,7 @@ export default function WorkPortfolioItem({ category }) {
                       : (inventoryInfoMissing
                           ? 'Unavailable'
                           : (priceInfo ? 'Add to Basket' : PRICE_LABELS.unavailable)))))
-      )
+      ))
 
   useEffect(() => {
     // Reset active image when the item changes.
@@ -321,6 +326,12 @@ export default function WorkPortfolioItem({ category }) {
               </span>
             </p>
           )}
+          {openEdition && (
+            <p className="meta-line"><b>Printed near you</b> and shipped worldwide.</p>
+          )}
+          {!openEdition && (
+            <p className="meta-line"><b>Ships from my studio in Toronto.</b></p>
+          )}
           <hr className="work-item-divider" />
           <p className="description">{item.description}</p>
           <div className="work-item-actions">
@@ -381,19 +392,17 @@ export default function WorkPortfolioItem({ category }) {
             </button>
 
             <div className={`shipping-details${shippingOpen ? ' is-open' : ''}`} aria-hidden={!shippingOpen}>
-              <p className="meta-line">Carefully packaged by Wendy and shipped from Canada with tracked delivery.</p>
-              <p className="meta-line">Flat-rate shipping: 
-                <ul>
-                  <li>Canada — CAD $20</li>
-                  <li>United States — USD $25</li>
-                </ul>
-              </p>
-              <p className="meta-line">Complimentary shipping is available on qualifying orders: 
-                <ul>
-                  <li>Canada — orders over CAD $300</li>
-                  <li>United States — orders over USD $250</li>
-                </ul>
-              </p>
+              {openEdition ? (
+                <>
+                  <p className="meta-line">Made to order and printed by a partner close to you, then shipped worldwide.</p>
+                  <p className="meta-line">Shipping: quoted at checkout — live carrier rates will appear before payment.</p>
+                </>
+              ) : (
+                <>
+                  <p className="meta-line">Ships from Wendy’s studio in Toronto with tracked delivery.</p>
+                  <p className="meta-line">Studio shipping: rate to be confirmed — shown at checkout when available.</p>
+                </>
+              )}
               <p className="meta-line"><Link to="/shipping">Learn more</Link></p>
             </div>
           </div>
