@@ -46,6 +46,12 @@ export function getGelatoPrintFiles(itemId) {
   url.searchParams.set('path', path)
   url.searchParams.set('expires', String(expiresAt))
   url.searchParams.set('signature', signature)
+  if (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_AUTOMATION_BYPASS_SECRET) {
+    url.searchParams.set(
+      'x-vercel-protection-bypass',
+      process.env.VERCEL_AUTOMATION_BYPASS_SECRET
+    )
+  }
   return [{ type: 'default', url: url.toString() }]
 }
 

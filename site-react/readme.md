@@ -173,6 +173,11 @@ Use the same naming convention for other artwork IDs (for example, `petitPalais/
 
 To test Dream Lake safely, connect the private Blob store to the Vercel project, configure `GELATO_API_KEY` and `GELATO_FILE_URL_SECRET` in Preview, use Stripe test-mode products/prices, keep `GELATO_ORDER_TYPE=draft`, and complete a test checkout. Confirm the shipping quote and review the resulting draft in Gelato before considering production activation. Studio shipping amounts remain unset placeholders until rates are chosen.
 
+<!-- TODO -->
+<!-- mae sure shipping costs and methods are updated when duriing stripe checkout page I'm changing the address -->
+<!-- Make sure shipping is available to all countries that are supported at the cart page -->
+
+
 ## 📬 Newsletter (Beehiiv)
 
 * Platform: Beehiiv
@@ -259,27 +264,17 @@ To test Dream Lake safely, connect the private Blob store to the Vercel project,
 
 ---
 
-Testing with live stripe key:
+### Safe local Stripe testing
 
-Careful way: pull production env into a separate local file, then run Vercel dev with it only when you need to check live Stripe data.
+Never copy Production environment variables into `.env.local` to test checkout. That makes Stripe create live-mode checkout sessions, and Stripe test cards (such as `4242 4242 4242 4242`) are rejected in Live mode.
 
-From site-react:
+For a local end-to-end test:
 
-cd site-react
-vercel link
-vercel env pull .env.production.local --environment=production
-Then inspect that .env.production.local has STRIPE_SECRET_KEY. Do not commit it. It should be ignored because site-react/.gitignore ignores .env*.local.
+1. In Stripe Dashboard, enable **Test mode** and create/use test-mode products and prices for the Gelato print SKUs.
+2. Set `STRIPE_SECRET_KEY` in the ignored `site-react/.env.local` to the Stripe **test** secret key (`sk_test_...`). Do not use the Production value (`sk_live_...`) or expose either key through a `VITE_` variable.
+3. Configure the other local server-side values needed by the routes you are testing, including a test webhook secret from Stripe CLI and `GELATO_ORDER_TYPE=draft`.
+4. Run `vercel dev` from `site-react` so Vercel API routes run locally. `npm run dev` starts only Vite and does not provide these API routes.
+5. To receive local Stripe webhook events, run `stripe listen --forward-to localhost:3000/api/stripe-webhook` (replace `3000` with the port printed by `vercel dev`) and set the CLI's printed `whsec_...` value as local `STRIPE_WEBHOOK_SECRET`.
+6. Use Stripe's test card `4242 4242 4242 4242`, any future expiry date, and any CVC. Confirm the payment appears only under Stripe Test mode.
 
-To use it locally:
-
-cp .env.local .env.local.backup
-cp .env.production.local .env.local
-vercel dev
-Then test only the prices endpoint first:
-
-curl -i -X POST http://localhost:3000/api/prices \
-  -H 'Content-Type: application/json' \
-  -d '{"itemIds":["signalHill:open-edition-prints:5x7"]}'
-After testing, restore your normal dev env:
-
-mv .env.local.backup .env.local
+For Gelato, the configured `GELATO_API_KEY` calls the Gelato API and `GELATO_ORDER_TYPE=draft` requests a draft order; it is not a Stripe test-mode setting. Check that the key belongs to the intended Gelato account and confirm the draft in that account. The private Blob file endpoint also needs a public HTTPS base URL reachable by Gelato; `localhost` is not reachable by Gelato, so use a Preview deployment for the complete quote/file-download test.

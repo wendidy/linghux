@@ -86,6 +86,18 @@ describe('Gelato API helpers', () => {
     expect(new URL(file.url).origin).toBe('https://linghux.com')
   })
 
+  it('adds Vercel automation bypass to private file links in protected Preview', () => {
+    vi.stubEnv('GELATO_FILE_URL_SECRET', 'test-signing-secret')
+    vi.stubEnv('VERCEL_ENV', 'preview')
+    vi.stubEnv('VERCEL_URL', 'linghux-preview.vercel.app')
+    vi.stubEnv('VERCEL_AUTOMATION_BYPASS_SECRET', 'automation-test-secret')
+
+    const [file] = getGelatoPrintFiles('dreamLake:open-edition-prints:8x10')
+
+    expect(new URL(file.url).searchParams.get('x-vercel-protection-bypass'))
+      .toBe('automation-test-secret')
+  })
+
   it('keeps secure file path restricted to known ratio files', () => {
     vi.stubEnv('GELATO_FILE_URL_SECRET', 'test-signing-secret')
     const expires = String(Math.floor(Date.now() / 1000) + 60)
