@@ -1,12 +1,14 @@
 import Stripe from 'stripe'
-import { finalizeReservations, releaseReservations } from './inventory.js'
+import { finalizeReservations, releaseReservations } from '../src/server/api/inventory.js'
 import {
   markOrderNotificationFailed,
   markOrderNotificationSent,
   upsertCompletedOrder,
-} from './orders.js'
-import { sendOrderNotification } from './orderNotifications.js'
-import { withApiSecurity } from './security.js'
+} from '../src/server/api/orders.js'
+import { sendOrderNotification } from '../src/server/api/orderNotifications.js'
+import { withApiSecurity } from '../src/server/api/security.js'
+import { createGelatoOrder, getGelatoPrintFiles } from '../src/server/api/gelato.js'
+import { getFulfillment, upsertFulfillment } from '../src/server/api/fulfillments.js'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 const MAX_WEBHOOK_BODY_BYTES = 1024 * 1024
@@ -85,6 +87,87 @@ async function stripeWebhookHandler(req, res) {
         expand: ['data.price.product'],
       })
       const order = await upsertCompletedOrder(session, lineItems)
+
+      let gelatoItems = []
+      try {
+        gelatoItems = session.metadata?.gelato_items
+          ? JSON.parse(session.metadata.gelato_items)
+          : []
+      } catch {
+        gelatoItems = []
+      }
+
+      if (gelatoItems.length) {
+        const orderType = process.env.GELATO_ORDER_TYPE || 'draft'
+        if (!['draft', 'order'].includes(orderType)) {
+          throw new Error('GELATO_ORDER_TYPE must be either "draft" or "order"')
+        }
+        const shipmentMethodUid = session.metadata?.gelato_shipment_method_uid
+        if (!shipmentMethodUid) {
+          throw new Error('Gelato shipment method is missing from the paid checkout session')
+        }
+        const existingGelato = await getFulfillment(order.id, 'gelato')
+        if (!existingGelato?.provider_order_id) {
+          await upsertFulfillment(order.id, {
+            provider: 'gelato',
+            status: 'pending',
+            shippingAmountCents: Number.parseInt(session.metadata?.gelato_shipping_cents || '0', 10) || 0,
+            currency: session.currency || session.metadata?.currency || 'USD',
+          })
+
+          try {
+            const shippingAddress = order.shippingAddress || {}
+            const gelatoOrder = await createGelatoOrder({
+              orderType,
+              orderReferenceId: session.id,
+              customerReferenceId: session.id,
+              shipmentMethodUid,
+              shippingAddress: {
+                firstName: String(order.customerName || order.shippingName || '').split(' ')[0] || 'Customer',
+                lastName: String(order.customerName || order.shippingName || '').split(' ').slice(1).join(' ') || '',
+                email: order.customerEmail || '',
+                phone: order.customerPhone || order.shippingPhone || '',
+                addressLine1: shippingAddress.line1 || '',
+                addressLine2: shippingAddress.line2 || '',
+                city: shippingAddress.city || '',
+                state: shippingAddress.state || '',
+                postCode: shippingAddress.postal_code || '',
+                country: shippingAddress.country || '',
+              },
+              items: gelatoItems
+                .filter((item) => item.gelatoProductUid)
+                .map((item) => ({
+                  itemReferenceId: item.itemId,
+                  productUid: item.gelatoProductUid,
+                  quantity: item.quantity,
+                  files: getGelatoPrintFiles(item.itemId),
+                })),
+            })
+
+            const providerOrderId = String(gelatoOrder?.order?.id || gelatoOrder?.id || '')
+            await upsertFulfillment(order.id, {
+              provider: 'gelato',
+              providerOrderId,
+              status: 'submitted',
+              shippingAmountCents: Number.parseInt(session.metadata?.gelato_shipping_cents || '0', 10) || 0,
+              currency: session.currency || session.metadata?.currency || 'USD',
+            })
+          } catch (error) {
+            await upsertFulfillment(order.id, {
+              provider: 'gelato',
+              status: 'failed',
+              lastError: error.message,
+              shippingAmountCents: Number.parseInt(session.metadata?.gelato_shipping_cents || '0', 10) || 0,
+              currency: session.currency || session.metadata?.currency || 'USD',
+            })
+            await sendOrderNotification({
+              ...order,
+              notificationError: `Gelato order creation failed: ${error.message}`,
+            }).catch(() => {})
+            throw error
+          }
+        }
+      }
 
       if (!order.notifiedAt) {
         try {

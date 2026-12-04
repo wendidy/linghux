@@ -1,9 +1,9 @@
 import Stripe from 'stripe'
-import { withClient } from './db.js'
-import { fetchPricesByItemIds, normalizeItemIds } from './stripeProducts.js'
+import { withClient } from '../src/server/api/db.js'
+import { fetchPricesByItemIds, normalizeItemIds } from '../src/server/api/stripeProducts.js'
 import { inventoryCapFor } from '../src/server/catalogInventory.js'
-import { cleanupExpiredReservations } from './inventory.js'
-import { MAX_ITEM_IDS, invalidItemIds, withApiSecurity } from './security.js'
+import { cleanupExpiredReservations } from '../src/server/api/inventory.js'
+import { MAX_ITEM_IDS, invalidItemIds, withApiSecurity } from '../src/server/api/security.js'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 

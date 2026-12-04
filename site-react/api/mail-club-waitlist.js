@@ -1,5 +1,5 @@
-import { withClient } from './db.js'
-import { withApiSecurity } from './security.js'
+import { withClient } from '../src/server/api/db.js'
+import { withApiSecurity } from '../src/server/api/security.js'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

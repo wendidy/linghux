@@ -26,6 +26,9 @@ export default function Cart() {
   } = useCart()
   const { currency, setCurrency } = useCurrency()
   const [shippingCountry, setShippingCountry] = useState(() => (currency === 'CAD' ? 'CA' : 'US'))
+  const [postalCode, setPostalCode] = useState('')
+  const [shippingQuote, setShippingQuote] = useState(null)
+  const [shippingQuoteLoading, setShippingQuoteLoading] = useState(false)
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [error, setError] = useState('')
   const itemIds = useMemo(() => items.map((item) => item.priceId || item.id).filter(Boolean), [items])
@@ -43,6 +46,41 @@ export default function Cart() {
   useEffect(() => {
     setShippingCountry(currency === 'CAD' ? 'CA' : 'US')
   }, [currency])
+
+  useEffect(() => {
+    if (!items.length || !shippingCountry) return undefined
+    const controller = new AbortController()
+    setShippingQuoteLoading(true)
+    setShippingQuote(null)
+    const lineItems = items.map((item) => ({
+      id: item.id,
+      quantity: item.quantity,
+    }))
+    fetch('/api/shipping-quote', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        lineItems,
+        country: shippingCountry,
+        postalCode,
+        currency,
+      }),
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        const payload = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(payload.error || 'Unable to calculate shipping')
+        setShippingQuote(payload)
+      })
+      .catch((err) => {
+        if (err?.name === 'AbortError') return
+        setShippingQuote({ error: err.message })
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setShippingQuoteLoading(false)
+      })
+    return () => controller.abort()
+  }, [items, shippingCountry, postalCode, currency])
 
   useEffect(() => {
     const pending = readPendingCheckoutSession()
@@ -173,7 +211,7 @@ export default function Cart() {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lineItems, currency, shippingCountry }),
+        body: JSON.stringify({ lineItems, currency, shippingCountry, postalCode }),
       })
 
       if (!res.ok) {
@@ -228,7 +266,7 @@ export default function Cart() {
                     {isLimitedEdition(item) && (
                       <p className="cart-item-detail">{availabilityLabelForItem(item)}</p>
                     )}
-                    {shippingCountry === 'US' && !isMailClubItem(item) && (
+                    {shippingCountry === 'US' && !isMailClubItem(item) && !isOpenEdition(item) && (
                       <p className="cart-item-tariff-note">
                         US tariff contribution: a 50% surcharge will be added at checkout. <Link to="/shipping">Info</Link>
                       </p>
@@ -298,14 +336,59 @@ export default function Cart() {
                 >
                   <option value="US">United States</option>
                   <option value="CA">Canada</option>
+                  <option value="GB">United Kingdom</option>
+                  <option value="IE">Ireland</option>
+                  <option value="DE">Germany</option>
+                  <option value="FR">France</option>
+                  <option value="AU">Australia</option>
+                  <option value="NZ">New Zealand</option>
+                  <option value="JP">Japan</option>
+                  <option value="SG">Singapore</option>
+                  <option value="MX">Mexico</option>
                 </select>
               </label>
+              <label className="cart-shipping-country">
+                <span>Postal code</span>
+                <input
+                  type="text"
+                  value={postalCode}
+                  onChange={(event) => setPostalCode(event.target.value)}
+                  autoComplete="postal-code"
+                  placeholder="Postal code"
+                />
+              </label>
+              {shippingQuoteLoading && <p className="cart-notice">Calculating shipping…</p>}
+              {shippingQuote?.error && <p className="cart-error">{shippingQuote.error}</p>}
+              {shippingQuote?.options?.length > 0 && (
+                <div className="cart-notice">
+                  {shippingQuote.options.map((option) => (
+                    <div key={option.provider}>
+                      <strong>{option.label}</strong>
+                      <div>
+                        {option.amountCents == null
+                          ? 'Quote required'
+                          : formatCurrency(option.amountCents, option.currency)}
+                        {' · '}{option.estimate}
+                      </div>
+                    </div>
+                  ))}
+                  {shippingQuote.options.length > 1 && (
+                    <div>Your order will arrive in 2 packages.</div>
+                  )}
+                </div>
+              )}
               <div className="cart-summary-actions">
                 <button
                   type="button"
                   className="checkout-primary"
                   onClick={checkout}
-                  disabled={isCheckingOut || items.some((it) => isItemUnavailable(it))}
+                  disabled={
+                    isCheckingOut
+                    || items.some((it) => isItemUnavailable(it))
+                    || shippingQuoteLoading
+                    || !shippingQuote?.options?.length
+                    || shippingQuote.options.some((option) => option.amountCents == null)
+                  }
                 >
                   {isCheckingOut ? 'Redirecting…' : 'Proceed to Secure Checkout'}
                 </button>

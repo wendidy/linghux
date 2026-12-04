@@ -22,12 +22,12 @@ vi.mock('stripe', () => ({
   default: vi.fn(() => mockStripeInstance),
 }))
 
-vi.mock('../inventory.js', () => ({
+vi.mock('../../src/server/api/inventory.js', () => ({
   releaseReservations: vi.fn(),
 }))
 
 import handler from '../checkout-cancel.js'
-import { releaseReservations } from '../inventory.js'
+import { releaseReservations } from '../../src/server/api/inventory.js'
 
 describe('Checkout Cancel API Handler', () => {
   let req, res
