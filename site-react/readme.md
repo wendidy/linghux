@@ -173,10 +173,11 @@ Use the same naming convention for other artwork IDs (for example, `petitPalais/
 
 To test Dream Lake safely, connect the private Blob store to the Vercel project, configure `GELATO_API_KEY` and `GELATO_FILE_URL_SECRET` in Preview, use Stripe test-mode products/prices, keep `GELATO_ORDER_TYPE=draft`, and complete a test checkout. Confirm the shipping quote and review the resulting draft in Gelato before considering production activation. Studio shipping amounts remain unset placeholders until rates are chosen.
 
-<!-- TODO -->
-<!-- mae sure shipping costs and methods are updated when duriing stripe checkout page I'm changing the address -->
-<!-- Make sure shipping is available to all countries that are supported at the cart page -->
+For Gelato baskets, the cart collects the country, postal code, and only the recipient/address details needed for fulfillment. It offers the supported Gelato destinations for this 200gsm product. Stripe Checkout does not collect a second shipping address, so the address used for the Gelato quote remains the fulfillment address and the quoted amount is charged as the final shipping price. The server verifies that the address country and postal code match the quote destination before creating checkout.
 
+<!-- TODO -->
+<!-- after payment successful, back to artwork or clicking on buttons ake the url change but then page doesn't change accordingly -->
+<!-- shipping address on stripe checkout page maybe shoudl check it's valid? -->
 
 ## 📬 Newsletter (Beehiiv)
 

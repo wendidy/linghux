@@ -62,7 +62,7 @@ async function stripeWebhookHandler(req, res) {
 
   try {
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
-      const session = event.data.object
+      let session = event.data.object
       if (event.type === 'checkout.session.completed' && session.payment_status && !isPaidSession(session)) {
         res.status(200).json({ received: true })
         return
@@ -70,11 +70,12 @@ async function stripeWebhookHandler(req, res) {
 
       let reservationIds = parseReservationIds(session.metadata)
       // Fallback: some setups attach metadata to the PaymentIntent instead
+      let paymentIntent = null
       if (!reservationIds.length && session.payment_intent) {
         try {
           const paymentIntentId = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id
           if (paymentIntentId) {
-            const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId)
+            paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId)
             reservationIds = parseReservationIds(paymentIntent.metadata)
           }
         } catch (err) {
@@ -82,12 +83,6 @@ async function stripeWebhookHandler(req, res) {
         }
       }
       await finalizeReservations(reservationIds)
-      const lineItems = await stripe.checkout.sessions.listLineItems(session.id, {
-        limit: 100,
-        expand: ['data.price.product'],
-      })
-      const order = await upsertCompletedOrder(session, lineItems)
-
       let gelatoItems = []
       try {
         gelatoItems = session.metadata?.gelato_items
@@ -96,6 +91,32 @@ async function stripeWebhookHandler(req, res) {
       } catch {
         gelatoItems = []
       }
+
+      if (gelatoItems.length && !session.shipping_details?.address) {
+        if (!paymentIntent && session.payment_intent) {
+          const paymentIntentId = typeof session.payment_intent === 'string'
+            ? session.payment_intent
+            : session.payment_intent?.id
+          if (paymentIntentId) paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId)
+        }
+        if (paymentIntent?.shipping?.address) {
+          session = { ...session, shipping: paymentIntent.shipping }
+        }
+      }
+
+      const checkoutLineItems = await stripe.checkout.sessions.listLineItems(session.id, {
+        limit: 100,
+        expand: ['data.price.product'],
+      })
+      const lineItems = session.metadata?.gelato_shipping_line_item === '1'
+        ? {
+            ...checkoutLineItems,
+            data: (checkoutLineItems.data || []).filter((lineItem) => (
+              lineItem.price?.product?.metadata?.linghux_shipping !== 'gelato'
+            )),
+          }
+        : checkoutLineItems
+      const order = await upsertCompletedOrder(session, lineItems)
 
       if (gelatoItems.length) {
         const orderType = process.env.GELATO_ORDER_TYPE || 'draft'
@@ -123,8 +144,8 @@ async function stripeWebhookHandler(req, res) {
               customerReferenceId: session.id,
               shipmentMethodUid,
               shippingAddress: {
-                firstName: String(order.customerName || order.shippingName || '').split(' ')[0] || 'Customer',
-                lastName: String(order.customerName || order.shippingName || '').split(' ').slice(1).join(' ') || '',
+                firstName: String(order.shippingName || order.customerName || '').split(' ')[0] || 'Customer',
+                lastName: String(order.shippingName || order.customerName || '').split(' ').slice(1).join(' ') || '',
                 email: order.customerEmail || '',
                 phone: order.customerPhone || order.shippingPhone || '',
                 addressLine1: shippingAddress.line1 || '',

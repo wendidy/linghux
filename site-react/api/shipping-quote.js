@@ -8,6 +8,7 @@ import {
 } from '../src/server/api/gelato.js'
 import { EXTRA_ITEM_ADD_ON, STUDIO_RATES, studioZoneForCountry } from '../src/server/api/shippingRates.js'
 import { MAX_ITEM_IDS, invalidItemIds, normalizeCurrency, withApiSecurity } from '../src/server/api/security.js'
+import { isGelatoCountryCode } from '../src/data/gelatoCountries.js'
 
 function findCatalogVariant(itemId) {
   for (const item of catalogItems) {
@@ -74,6 +75,13 @@ async function shippingQuoteHandler(req, res) {
 
     if (gelatoItems.length && !postalCode) {
       res.status(400).json({ error: 'Postal code is required for Gelato shipping quotes' })
+      return
+    }
+    if (gelatoItems.length && !isGelatoCountryCode(country)) {
+      res.status(400).json({
+        error: 'Gelato shipping is not available to this country',
+        code: 'gelato_country_unavailable',
+      })
       return
     }
     if (gelatoItems.some((item) => (

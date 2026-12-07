@@ -173,6 +173,7 @@ describe('Stripe Webhook Handler', () => {
             id: 'cs_test_gelato',
             payment_status: 'paid',
             currency: 'usd',
+            payment_intent: 'pi_test_gelato',
             metadata: {
               gelato_items: JSON.stringify([{
                 itemId: 'dreamLake:open-edition-prints:8x10',
@@ -180,12 +181,36 @@ describe('Stripe Webhook Handler', () => {
                 gelatoProductUid: 'flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver',
               }]),
               gelato_shipping_cents: '1250',
+              gelato_shipping_line_item: '1',
               gelato_shipment_method_uid: 'standard',
             },
           },
         },
       })
-      mockStripeInstance.checkout.sessions.listLineItems.mockResolvedValueOnce({ data: [] })
+      mockStripeInstance.checkout.sessions.listLineItems.mockResolvedValueOnce({
+        data: [
+          {
+            id: 'li_print',
+            price: { product: { metadata: { category: 'open-edition-prints' } } },
+          },
+          {
+            id: 'li_shipping',
+            price: { product: { metadata: { linghux_shipping: 'gelato' } } },
+          },
+        ],
+      })
+      mockStripeInstance.paymentIntents.retrieve.mockResolvedValueOnce({
+        shipping: {
+          name: 'Dream Lake Buyer',
+          address: {
+            line1: '123 Test Street',
+            city: 'Boulder',
+            state: 'CO',
+            postal_code: '80302',
+            country: 'US',
+          },
+        },
+      })
       upsertCompletedOrder.mockResolvedValueOnce({
         id: 'cs_test_gelato',
         customerName: 'Dream Lake Buyer',
@@ -202,6 +227,14 @@ describe('Stripe Webhook Handler', () => {
 
       await handler(req, res)
 
+      expect(upsertCompletedOrder).toHaveBeenCalledWith(
+        expect.objectContaining({
+          shipping: expect.objectContaining({
+            address: expect.objectContaining({ postal_code: '80302' }),
+          }),
+        }),
+        { data: [expect.objectContaining({ id: 'li_print' })] }
+      )
       expect(createGelatoOrder).toHaveBeenCalledWith({
         orderType: 'draft',
         orderReferenceId: 'cs_test_gelato',
@@ -483,6 +516,7 @@ describe('Stripe Webhook Handler', () => {
 
       expect(res.status).toHaveBeenCalledWith(500)
     })
+
   })
 
   describe('checkout.session.expired event', () => {

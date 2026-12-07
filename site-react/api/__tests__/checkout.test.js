@@ -308,6 +308,15 @@ describe('Checkout API Handler', () => {
         currency: 'USD',
         shippingCountry: 'US',
         postalCode: '80302',
+        shippingAddress: {
+          name: 'Checkout Recipient',
+          line1: '123 Shipping Street',
+          city: 'Boulder',
+          state: 'CO',
+          postalCode: '80302',
+          country: 'US',
+        },
+        gelatoQuote: { shipmentMethodUid: 'standard', amountCents: 500 },
       }
       fetchPricesByItemIds.mockResolvedValueOnce(
         new Map([[
@@ -320,11 +329,33 @@ describe('Checkout API Handler', () => {
       await handler(req, res)
 
       const call = mockStripeInstance.checkout.sessions.create.mock.calls[0][0]
-      expect(call.line_items).toEqual([{ price: 'price_print_1', quantity: 1 }])
-      expect(call.shipping_options[0].shipping_rate_data.fixed_amount).toEqual({
-        amount: 500,
-        currency: 'usd',
+      expect(call.line_items[0]).toEqual({ price: 'price_print_1', quantity: 1 })
+      expect(call.line_items[1]).toEqual({
+        price_data: {
+          currency: 'usd',
+          unit_amount: 500,
+          product_data: {
+            name: 'Gelato shipping',
+            metadata: { linghux_shipping: 'gelato' },
+          },
+        },
+        quantity: 1,
       })
+      expect(call.shipping_address_collection).toBeUndefined()
+      expect(call.shipping_options).toBeUndefined()
+      expect(call.payment_intent_data.shipping).toEqual({
+        name: 'Checkout Recipient',
+        phone: undefined,
+        address: {
+          line1: '123 Shipping Street',
+          line2: undefined,
+          city: 'Boulder',
+          state: 'CO',
+          postal_code: '80302',
+          country: 'US',
+        },
+      })
+      expect(call.metadata.gelato_shipping_line_item).toBe('1')
       expect(quoteGelato).toHaveBeenCalledWith(
         expect.objectContaining({
           currency: 'USD',
@@ -343,6 +374,74 @@ describe('Checkout API Handler', () => {
       )
     })
 
+    it('requires the cart shipping address to match the quoted destination', async () => {
+      req.body = {
+        lineItems: [{
+          id: 'open-edition-prints:8x10',
+          itemId: 'dreamLake:open-edition-prints:8x10',
+          category: 'open-edition-prints',
+          quantity: 1,
+        }],
+        currency: 'USD',
+        shippingCountry: 'US',
+        postalCode: '80302',
+      }
+      fetchPricesByItemIds.mockResolvedValueOnce(
+        new Map([[
+          'open-edition-prints:8x10',
+          { product: createMockProduct('prod_print_1'), price: createMockPrice('price_print_1', 'prod_print_1') },
+        ]])
+      )
+
+      await handler(req, res)
+
+      expect(res.status).toHaveBeenCalledWith(400)
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+        error: expect.stringContaining('Complete the shipping address'),
+      }))
+      expect(mockStripeInstance.checkout.sessions.create).not.toHaveBeenCalled()
+    })
+
+    it('does not charge a Gelato price that differs from the basket quote', async () => {
+      req.body = {
+        lineItems: [{
+          id: 'open-edition-prints:8x10',
+          itemId: 'dreamLake:open-edition-prints:8x10',
+          category: 'open-edition-prints',
+          quantity: 1,
+        }],
+        currency: 'USD',
+        shippingCountry: 'US',
+        postalCode: '80302',
+        shippingAddress: {
+          name: 'Checkout Recipient',
+          line1: '123 Shipping Street',
+          city: 'Boulder',
+          state: 'CO',
+          postalCode: '80302',
+          country: 'US',
+        },
+        gelatoQuote: { shipmentMethodUid: 'standard', amountCents: 400 },
+      }
+      fetchPricesByItemIds.mockResolvedValueOnce(
+        new Map([[
+          'open-edition-prints:8x10',
+          { product: createMockProduct('prod_print_1'), price: createMockPrice('price_print_1', 'prod_print_1') },
+        ]])
+      )
+
+      await handler(req, res)
+
+      expect(res.status).toHaveBeenCalledWith(409)
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+        code: 'gelato_quote_changed',
+        quote: {
+          options: [expect.objectContaining({ amountCents: 500 })],
+        },
+      }))
+      expect(mockStripeInstance.checkout.sessions.create).not.toHaveBeenCalled()
+    })
+
     it('should not apply the US print adjustment to Canadian orders', async () => {
       req.body = {
         lineItems: [{
@@ -354,6 +453,15 @@ describe('Checkout API Handler', () => {
         currency: 'CAD',
         shippingCountry: 'CA',
         postalCode: 'V8W 1P6',
+        shippingAddress: {
+          name: 'Checkout Recipient',
+          line1: '123 Shipping Street',
+          city: 'Victoria',
+          state: 'BC',
+          postalCode: 'V8W 1P6',
+          country: 'CA',
+        },
+        gelatoQuote: { shipmentMethodUid: 'standard', amountCents: 500 },
       }
       fetchPricesByItemIds.mockResolvedValueOnce(
         new Map([['dreamLake:open-edition-prints:8x10', {
@@ -379,7 +487,12 @@ describe('Checkout API Handler', () => {
       await handler(req, res)
 
       const call = mockStripeInstance.checkout.sessions.create.mock.calls[0][0]
-      expect(call.line_items).toEqual([{ price: 'price_print_1', quantity: 1 }])
+      expect(call.line_items).toHaveLength(2)
+      expect(call.line_items[0]).toEqual({ price: 'price_print_1', quantity: 1 })
+      expect(call.line_items[1].price_data).toEqual(expect.objectContaining({
+        unit_amount: 500,
+        currency: 'cad',
+      }))
     })
 
     it('should include readable artwork metadata on the session and payment intent', async () => {
@@ -396,6 +509,15 @@ describe('Checkout API Handler', () => {
         currency: 'USD',
         shippingCountry: 'US',
         postalCode: '80302',
+        shippingAddress: {
+          name: 'Checkout Recipient',
+          line1: '123 Shipping Street',
+          city: 'Boulder',
+          state: 'CO',
+          postalCode: '80302',
+          country: 'US',
+        },
+        gelatoQuote: { shipmentMethodUid: 'standard', amountCents: 500 },
       }
       fetchPricesByItemIds.mockResolvedValueOnce(
         new Map([['dreamLake:open-edition-prints:8x10', createPriceEntry('prod_1')]])
@@ -412,6 +534,7 @@ describe('Checkout API Handler', () => {
         item_1_details: 'size: 8x10 | qty: 2 | id: dreamLake:open-edition-prints:8x10',
       })
       expect(call.metadata).toEqual(expectedMetadata)
+      expect(call.metadata.gelato_shipping_line_item).toBe('1')
       expect(call.payment_intent_data.metadata).toEqual(expectedMetadata)
       expect(JSON.parse(call.metadata.items)).toEqual([
         {

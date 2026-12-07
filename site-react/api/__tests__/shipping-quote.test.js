@@ -99,6 +99,19 @@ describe('Shipping quote API', () => {
     expect(quoteGelato).not.toHaveBeenCalled()
   })
 
+  it('rejects Gelato destinations outside the supported country list', async () => {
+    req.body.country = 'ZZ'
+
+    await handler(req, res)
+
+    expect(res.status).toHaveBeenCalledWith(400)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      error: 'Gelato shipping is not available to this country',
+      code: 'gelato_country_unavailable',
+    }))
+    expect(quoteGelato).not.toHaveBeenCalled()
+  })
+
   it('returns an explicit placeholder for undecided studio shipping rates', async () => {
     req.body = {
       lineItems: [{ id: 'sidney', quantity: 1 }],

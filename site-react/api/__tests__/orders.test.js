@@ -121,6 +121,51 @@ describe('Orders', () => {
       })
     })
 
+    it('reads shipping details from collected_information in newer Stripe sessions', async () => {
+      const session = createMockSession({
+        shipping_details: undefined,
+        collected_information: {
+          shipping_details: {
+            name: 'Checkout Recipient',
+            address: {
+              line1: '456 Shipping Street',
+              line2: null,
+              city: 'Boulder',
+              state: 'CO',
+              postal_code: '80304',
+              country: 'US',
+            },
+          },
+        },
+      })
+
+      const order = await upsertCompletedOrder(session, createMockLineItems())
+
+      expect(order.shippingName).toBe('Checkout Recipient')
+      expect(order.shippingAddress).toEqual({
+        line1: '456 Shipping Street',
+        line2: null,
+        city: 'Boulder',
+        state: 'CO',
+        postal_code: '80304',
+        country: 'US',
+      })
+    })
+
+    it('excludes the Gelato shipping line item from the recorded item subtotal', async () => {
+      const session = createMockSession({
+        amount_subtotal: 9500,
+        metadata: {
+          gelato_shipping_line_item: '1',
+          gelato_shipping_cents: '500',
+        },
+      })
+
+      const order = await upsertCompletedOrder(session, createMockLineItems())
+
+      expect(order.amountSubtotal).toBe(9000)
+    })
+
     it('should handle missing address fields', async () => {
       const session = createMockSession({
         shipping_details: {

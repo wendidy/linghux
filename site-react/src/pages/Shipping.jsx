@@ -31,6 +31,39 @@ export default function Shipping() {
           <h3>Open edition prints</h3>
           <p>Open edition prints are unsigned, made to order, and fulfilled by a print partner close to the delivery address whenever available.</p>
           <p>Gelato shipping is quoted at checkout and will be shown separately from any studio items in the same basket.</p>
+          <div className="shipping-estimates">
+            <h4>Estimated shipping by region</h4>
+            <p className="shipping-estimates-intro">
+              For one unframed poster, budget approximately the following amounts. Prices are shown in USD.
+            </p>
+            <div className="shipping-estimates-table-wrap">
+              <table className="shipping-estimates-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Destination</th>
+                    <th scope="col">Estimated shipping</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Canada</th><td>About USD $6.15–$7.50</td></tr>
+                  <tr><th scope="row">United States</th><td>About USD $5–$6</td></tr>
+                  <tr><th scope="row">Europe</th><td>About USD $4–$5</td></tr>
+                  <tr><th scope="row">Asia</th><td>About USD $6–$14</td></tr>
+                  <tr><th scope="row">Australia and New Zealand</th><td>About USD $5–$6</td></tr>
+                  <tr><th scope="row">Latin America</th><td>About USD $13–$14</td></tr>
+                  <tr><th scope="row">Middle East and Africa</th><td>About USD $13–$14</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="shipping-estimates-note">
+              Canada’s range converts the supplied Gelato price list for this poster (CAD $8.79–$10.69); additional prints are listed at about USD $0.55–$0.62 each. All CAD amounts were converted at approximately 1 CAD = 0.70082 USD (December 4, 2026). Other regional ranges are rounded estimates from Gelato’s public poster shipping calculator for sample destinations; they may differ for this exact paper, size, address, or shipping method. Your cart will show the live quote before payment.
+            </p>
+            <p className="shipping-estimates-source">
+              <a href="https://www.gelato.com/shipping-and-delivery" target="_blank" rel="noreferrer">
+                Check Gelato’s current shipping estimates
+              </a>
+            </p>
+          </div>
 
           <h3>Duties and delivery times</h3>
           <p>Orders outside Canada may be charged import duties or taxes by the destination country on delivery. These charges are not included in item or shipping prices.</p>
