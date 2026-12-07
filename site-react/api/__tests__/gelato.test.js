@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  createGelatoOrder,
   getGelatoPrintFiles,
   quoteGelato,
   selectGelatoShipmentMethod,
@@ -170,5 +171,35 @@ describe('Gelato API helpers', () => {
         body: JSON.stringify({ ...payload, allowMultipleQuotes: false }),
       })
     )
+  })
+
+  it('preserves sanitized field validation details from Gelato errors', async () => {
+    vi.stubEnv('GELATO_API_KEY', 'test-key')
+    vi.stubEnv('GELATO_API_BASE_URL', 'https://gelato.example.test/v4')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      statusText: 'Bad Request',
+      text: async () => JSON.stringify({
+        message: 'There are errors in submitted data',
+        errors: [{
+          field: 'shippingAddress.postCode',
+          code: 'invalid',
+          message: 'Invalid address for buyer@example.test. See https://example.test/debug?token=secret',
+          submittedValue: '80302',
+        }],
+      }),
+    }))
+
+    await expect(createGelatoOrder({ orderReferenceId: 'cs_test_order' }))
+      .rejects.toMatchObject({
+        message: 'Gelato request failed (400): There are errors in submitted data',
+        statusCode: 400,
+        gelatoDetails: [{
+          field: 'shippingAddress.postCode',
+          code: 'invalid',
+          message: 'Invalid address for [EMAIL]. See [URL]',
+        }],
+      })
   })
 })

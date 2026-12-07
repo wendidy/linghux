@@ -174,6 +174,34 @@ async function stripeWebhookHandler(req, res) {
               currency: session.currency || session.metadata?.currency || 'USD',
             })
           } catch (error) {
+            const gelatoDebugContext = {
+              orderReferenceId: session.id,
+              orderType,
+              shipmentMethodUid,
+              country: String(shippingAddress.country || '').toUpperCase(),
+              items: gelatoItems.map((item) => ({
+                itemReferenceId: item.itemId,
+                productUid: item.gelatoProductUid || null,
+                quantity: item.quantity,
+                files: (() => {
+                  try {
+                    return getGelatoPrintFiles(item.itemId).map((file) => {
+                      try {
+                        const url = new URL(file.url)
+                        return { type: file.type, host: url.host, path: url.pathname }
+                      } catch {
+                        return { type: file.type, url: 'invalid' }
+                      }
+                    })
+                  } catch {
+                    return [{ error: 'Unable to summarize print file' }]
+                  }
+                })(),
+              })),
+              statusCode: error.statusCode || null,
+              details: error.gelatoDetails || [],
+            }
+            console.error('[Gelato] Order creation failed', JSON.stringify(gelatoDebugContext))
             await upsertFulfillment(order.id, {
               provider: 'gelato',
               status: 'failed',
