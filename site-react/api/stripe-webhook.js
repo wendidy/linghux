@@ -92,15 +92,23 @@ async function stripeWebhookHandler(req, res) {
         gelatoItems = []
       }
 
-      if (gelatoItems.length && !session.shipping_details?.address) {
+      if (gelatoItems.length) {
         if (!paymentIntent && session.payment_intent) {
           const paymentIntentId = typeof session.payment_intent === 'string'
             ? session.payment_intent
             : session.payment_intent?.id
           if (paymentIntentId) paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId)
         }
-        if (paymentIntent?.shipping?.address) {
-          session = { ...session, shipping: paymentIntent.shipping }
+        if (!paymentIntent?.shipping?.address) {
+          throw new Error('Gelato checkout is missing the cart shipping address on its PaymentIntent')
+        }
+        // Gelato's quote was made from the address entered in our cart and
+        // attached to the PaymentIntent. Do not substitute Stripe's billing
+        // address or other collected checkout details for fulfillment.
+        session = {
+          ...session,
+          shipping: paymentIntent.shipping,
+          shipping_details: paymentIntent.shipping,
         }
       }
 
@@ -138,10 +146,22 @@ async function stripeWebhookHandler(req, res) {
 
           try {
             const shippingAddress = order.shippingAddress || {}
+            const normalizePostalCode = (value) => String(value || '')
+              .replace(/[\s-]/g, '')
+              .toUpperCase()
+            const quoteCountry = String(session.metadata?.shipping_country || '').toUpperCase()
+            const quotePostalCode = normalizePostalCode(session.metadata?.shipping_postal_code)
+            if (
+              (quoteCountry && quoteCountry !== String(shippingAddress.country || '').toUpperCase())
+              || (quotePostalCode && quotePostalCode !== normalizePostalCode(shippingAddress.postal_code))
+            ) {
+              throw new Error('Gelato fulfillment address does not match the shipping quote destination')
+            }
             const gelatoOrder = await createGelatoOrder({
               orderType,
               orderReferenceId: session.id,
               customerReferenceId: session.id,
+              currency: String(session.currency || session.metadata?.currency || 'USD').toUpperCase(),
               shipmentMethodUid,
               shippingAddress: {
                 firstName: String(order.shippingName || order.customerName || '').split(' ')[0] || 'Customer',
