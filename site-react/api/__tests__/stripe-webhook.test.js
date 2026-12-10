@@ -239,6 +239,7 @@ describe('Stripe Webhook Handler', () => {
         orderType: 'draft',
         orderReferenceId: 'cs_test_gelato',
         customerReferenceId: 'cs_test_gelato',
+        currency: 'USD',
         shipmentMethodUid: 'standard',
         shippingAddress: {
           firstName: 'Dream',
