@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 process.env.STRIPE_SECRET_KEY = 'sk_test_mock_key'
 
 // Mock stripeProducts
-vi.mock('../stripeProducts.js', () => ({
+vi.mock('../../src/server/api/stripeProducts.js', () => ({
   fetchPricesByItemIds: vi.fn(),
   fetchPricesByItemIdsAndCurrency: vi.fn(),
   normalizeItemIds: vi.fn((ids) => {
@@ -36,7 +36,7 @@ vi.mock('stripe', () => ({
 }))
 
 import handler from '../prices.js'
-import { fetchPricesByItemIds, fetchPricesByItemIdsAndCurrency, serializePrice } from '../stripeProducts.js'
+import { fetchPricesByItemIds, fetchPricesByItemIdsAndCurrency, serializePrice } from '../../src/server/api/stripeProducts.js'
 
 describe('Prices API Handler', () => {
   let req, res

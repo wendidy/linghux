@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { upsertCompletedOrder } from '../orders.js'
+import { upsertCompletedOrder } from '../../src/server/api/orders.js'
 
 // Mock db.js
-vi.mock('../db.js', () => ({
+vi.mock('../../src/server/api/db.js', () => ({
   withClient: vi.fn(async (callback) => {
     const mockClient = {
       query: vi.fn(async (sql, params) => {
@@ -23,7 +23,7 @@ vi.mock('../db.js', () => ({
   }),
 }))
 
-import { withClient } from '../db.js'
+import { withClient } from '../../src/server/api/db.js'
 
 describe('Orders', () => {
   beforeEach(() => {
@@ -119,6 +119,51 @@ describe('Orders', () => {
         postal_code: '78701',
         country: 'US',
       })
+    })
+
+    it('reads shipping details from collected_information in newer Stripe sessions', async () => {
+      const session = createMockSession({
+        shipping_details: undefined,
+        collected_information: {
+          shipping_details: {
+            name: 'Checkout Recipient',
+            address: {
+              line1: '456 Shipping Street',
+              line2: null,
+              city: 'Boulder',
+              state: 'CO',
+              postal_code: '80304',
+              country: 'US',
+            },
+          },
+        },
+      })
+
+      const order = await upsertCompletedOrder(session, createMockLineItems())
+
+      expect(order.shippingName).toBe('Checkout Recipient')
+      expect(order.shippingAddress).toEqual({
+        line1: '456 Shipping Street',
+        line2: null,
+        city: 'Boulder',
+        state: 'CO',
+        postal_code: '80304',
+        country: 'US',
+      })
+    })
+
+    it('excludes the Gelato shipping line item from the recorded item subtotal', async () => {
+      const session = createMockSession({
+        amount_subtotal: 9500,
+        metadata: {
+          gelato_shipping_line_item: '1',
+          gelato_shipping_cents: '500',
+        },
+      })
+
+      const order = await upsertCompletedOrder(session, createMockLineItems())
+
+      expect(order.amountSubtotal).toBe(9000)
     })
 
     it('should handle missing address fields', async () => {

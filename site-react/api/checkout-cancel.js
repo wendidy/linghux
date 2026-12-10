@@ -1,6 +1,6 @@
 import Stripe from 'stripe'
-import { releaseReservations } from './inventory.js'
-import { isValidStripeCheckoutSessionId, withApiSecurity } from './security.js'
+import { releaseReservations } from '../src/server/api/inventory.js'
+import { isValidStripeCheckoutSessionId, withApiSecurity } from '../src/server/api/security.js'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
