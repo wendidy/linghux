@@ -88,6 +88,11 @@ async function stripeWebhookHandler(req, res) {
         gelatoItems = session.metadata?.gelato_items
           ? JSON.parse(session.metadata.gelato_items)
           : []
+        gelatoItems = gelatoItems.map((item) => (
+          Array.isArray(item)
+            ? { itemId: item[0], quantity: item[1], gelatoProductUid: item[2] }
+            : item
+        ))
       } catch {
         gelatoItems = []
       }

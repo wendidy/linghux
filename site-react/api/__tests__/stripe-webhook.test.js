@@ -175,11 +175,11 @@ describe('Stripe Webhook Handler', () => {
             currency: 'usd',
             payment_intent: 'pi_test_gelato',
             metadata: {
-              gelato_items: JSON.stringify([{
-                itemId: 'dreamLake:open-edition-prints:8x10',
-                quantity: 1,
-                gelatoProductUid: 'flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver',
-              }]),
+              gelato_items: JSON.stringify([[
+                'dreamLake:open-edition-prints:8x10',
+                1,
+                'flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver',
+              ]]),
               gelato_shipping_cents: '1250',
               gelato_shipping_line_item: '1',
               gelato_shipment_method_uid: 'standard',

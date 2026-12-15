@@ -546,6 +546,54 @@ describe('Checkout API Handler', () => {
       ])
     })
 
+    it('keeps Gelato item metadata within Stripe value limits for multi-item carts', async () => {
+      const lineItems = ['8x10', '16x20', '12x16', '12x18'].map((size) => ({
+        id: `open-edition-prints:${size}`,
+        itemId: `dreamLake:open-edition-prints:${size}`,
+        title: 'Dream Lake',
+        size,
+        category: 'open-edition-prints',
+        quantity: 1,
+      }))
+      req.body = {
+        lineItems,
+        currency: 'USD',
+        shippingCountry: 'US',
+        postalCode: '80302',
+        shippingAddress: {
+          name: 'Checkout Recipient',
+          line1: '123 Shipping Street',
+          city: 'Boulder',
+          state: 'CO',
+          postalCode: '80302',
+          country: 'US',
+        },
+        gelatoQuote: { shipmentMethodUid: 'standard', amountCents: 500 },
+      }
+      fetchPricesByItemIds.mockResolvedValueOnce(new Map(
+        lineItems.map((line, index) => [
+          line.id,
+          {
+            product: createMockProduct(`prod_print_${index}`),
+            price: createMockPrice(`price_print_${index}`, `prod_print_${index}`),
+          },
+        ])
+      ))
+      reserveInventory.mockResolvedValueOnce([])
+
+      await handler(req, res)
+
+      const call = mockStripeInstance.checkout.sessions.create.mock.calls[0][0]
+      const gelatoItems = JSON.parse(call.metadata.gelato_items)
+      expect(call.metadata.gelato_items.length).toBeLessThanOrEqual(500)
+      expect(gelatoItems).toHaveLength(4)
+      expect(gelatoItems[0]).toEqual([
+        'dreamLake:open-edition-prints:8x10',
+        1,
+        'flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver',
+      ])
+    })
+
     it('should use default quantity of 1', async () => {
       req.body = [{ id: 'item_1' }] // No quantity
 

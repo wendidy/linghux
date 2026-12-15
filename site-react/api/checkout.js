@@ -475,13 +475,11 @@ async function checkoutHandler(req, res) {
     }
     if (gelatoLines.length) {
       metadata.gelato_items = JSON.stringify(
-        gelatoLines.map((line) => ({
-          itemId: line.itemId,
-          title: line.itemTitle,
-          size: line.itemSize,
-          quantity: line.quantity,
-          gelatoProductUid: line.catalogVariant?.gelatoProductUid || null,
-        }))
+        gelatoLines.map((line) => [
+          line.itemId,
+          line.quantity,
+          line.catalogVariant?.gelatoProductUid || null,
+        ])
       )
     }
     if (shippingRateId) metadata.shipping_rate_id = shippingRateId
