@@ -68,6 +68,7 @@ import handler from '../checkout.js'
 import { fetchPricesByItemIds, fetchPricesByItemIdsAndCurrency } from '../../src/server/api/stripeProducts.js'
 import { reserveInventory, releaseReservations, reservationExpiresAt } from '../../src/server/api/inventory.js'
 import { quoteGelato } from '../../src/server/api/gelato.js'
+import { parseChunkedMetadataArray } from '../../src/server/api/stripeMetadata.js'
 
 describe('Checkout API Handler', () => {
   let req, res
@@ -530,8 +531,6 @@ describe('Checkout API Handler', () => {
       const expectedMetadata = expect.objectContaining({
         item_count: '1',
         artwork_titles: 'Dream Lake Study',
-        item_1_title: 'Dream Lake Study',
-        item_1_details: 'size: 8x10 | qty: 2 | id: dreamLake:open-edition-prints:8x10',
       })
       expect(call.metadata).toEqual(expectedMetadata)
       expect(call.metadata.gelato_shipping_line_item).toBe('1')
@@ -546,17 +545,17 @@ describe('Checkout API Handler', () => {
       ])
     })
 
-    it('keeps Gelato item metadata within Stripe value limits for multi-item carts', async () => {
-      const lineItems = ['8x10', '16x20', '12x16', '12x18'].map((size) => ({
-        id: `open-edition-prints:${size}`,
-        itemId: `dreamLake:open-edition-prints:${size}`,
+    it('chunks metadata for a 20-item Gelato checkout within Stripe limits', async () => {
+      const line = {
+        id: 'open-edition-prints:8x10',
+        itemId: 'dreamLake:open-edition-prints:8x10',
         title: 'Dream Lake',
-        size,
+        size: '8x10',
         category: 'open-edition-prints',
         quantity: 1,
-      }))
+      }
       req.body = {
-        lineItems,
+        lineItems: Array.from({ length: 20 }, () => ({ ...line })),
         currency: 'USD',
         shippingCountry: 'US',
         postalCode: '80302',
@@ -570,28 +569,23 @@ describe('Checkout API Handler', () => {
         },
         gelatoQuote: { shipmentMethodUid: 'standard', amountCents: 500 },
       }
-      fetchPricesByItemIds.mockResolvedValueOnce(new Map(
-        lineItems.map((line, index) => [
-          line.id,
-          {
-            product: createMockProduct(`prod_print_${index}`),
-            price: createMockPrice(`price_print_${index}`, `prod_print_${index}`),
-          },
-        ])
-      ))
+      fetchPricesByItemIds.mockResolvedValueOnce(new Map([[
+        line.id,
+        {
+          product: createMockProduct('prod_print_1'),
+          price: createMockPrice('price_print_1', 'prod_print_1'),
+        },
+      ]]))
       reserveInventory.mockResolvedValueOnce([])
 
       await handler(req, res)
 
       const call = mockStripeInstance.checkout.sessions.create.mock.calls[0][0]
-      const gelatoItems = JSON.parse(call.metadata.gelato_items)
-      expect(call.metadata.gelato_items.length).toBeLessThanOrEqual(500)
-      expect(gelatoItems).toHaveLength(4)
-      expect(gelatoItems[0]).toEqual([
-        'dreamLake:open-edition-prints:8x10',
-        1,
-        'flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver',
-      ])
+      expect(Object.values(call.metadata).every((value) => value.length <= 500)).toBe(true)
+      expect(Object.keys(call.metadata).length).toBeLessThanOrEqual(50)
+      expect(parseChunkedMetadataArray(call.metadata, 'gelato_items')).toHaveLength(20)
+      expect(parseChunkedMetadataArray(call.metadata, 'items')).toHaveLength(20)
+      expect(call.payment_intent_data.metadata).toEqual(call.metadata)
     })
 
     it('should use default quantity of 1', async () => {
@@ -688,7 +682,6 @@ describe('Checkout API Handler', () => {
         shipping_rate_id: 'shr_test_us_paid',
         items: '[{"itemId":"item_1","quantity":1}]',
         item_count: '1',
-        item_1_details: 'qty: 1 | id: item_1',
       })
     })
 

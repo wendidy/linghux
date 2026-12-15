@@ -9,6 +9,7 @@ import { sendOrderNotification } from '../src/server/api/orderNotifications.js'
 import { withApiSecurity } from '../src/server/api/security.js'
 import { createGelatoOrder, getGelatoPrintFiles } from '../src/server/api/gelato.js'
 import { getFulfillment, upsertFulfillment } from '../src/server/api/fulfillments.js'
+import { parseChunkedMetadataArray } from '../src/server/api/stripeMetadata.js'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 const MAX_WEBHOOK_BODY_BYTES = 1024 * 1024
@@ -30,13 +31,7 @@ async function readRawBody(req) {
 }
 
 function parseReservationIds(metadata) {
-  if (!metadata?.reservation_ids) return []
-  try {
-    const parsed = JSON.parse(metadata.reservation_ids)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
+  return parseChunkedMetadataArray(metadata, 'reservation_ids')
 }
 
 function isPaidSession(session) {
@@ -83,19 +78,12 @@ async function stripeWebhookHandler(req, res) {
         }
       }
       await finalizeReservations(reservationIds)
-      let gelatoItems = []
-      try {
-        gelatoItems = session.metadata?.gelato_items
-          ? JSON.parse(session.metadata.gelato_items)
-          : []
-        gelatoItems = gelatoItems.map((item) => (
+      const gelatoItems = parseChunkedMetadataArray(session.metadata, 'gelato_items')
+        .map((item) => (
           Array.isArray(item)
             ? { itemId: item[0], quantity: item[1], gelatoProductUid: item[2] }
             : item
         ))
-      } catch {
-        gelatoItems = []
-      }
 
       if (gelatoItems.length) {
         if (!paymentIntent && session.payment_intent) {

@@ -163,17 +163,29 @@ The Gelato integration uses server-side Vercel environment variables:
 Print-ready JPGs are stored in the connected private Vercel Blob store `gelato-artwork`. The store must be connected to the Vercel project/environment running the API; the Blob SDK reads private files server-side. The Blob paths are relative to the store root, with one folder per artwork:
 
 ```text
-dreamLake/dreamLake-5r.jpg   # 5x7
 dreamLake/dreamLake-4x5.jpg  # 8x10 and 16x20
-dreamLake/dreamLake-3x4.jpg  # 12x16 (Dream Lake now offers this size)
-dreamLake/dreamLake-2x3.jpg  # 12x18 and 24x36
+dreamLake/dreamLake-2x3.jpg  # 24x36
 ```
 
-Use the same naming convention for other artwork IDs (for example, `petitPalais/petitPalais-4x5.jpg`). The 12x16 size uses a 3:4 file. Never make this Blob public. `/api/gelato-artwork` serves a private file only through a signed, expiring URL generated server-side for Gelato.
+Use the same naming convention for other artwork IDs (for example, `petitPalais/petitPalais-4x5.jpg`). Other supported sizes use `-5r.jpg` for 5x7, `-3x4.jpg` for 12x16, and `-2x3.jpg` for 12x18. Each artwork only offers sizes listed for it in `src/data/portfolio.js`. Never make this Blob public. `/api/gelato-artwork` serves a private file only through a signed, expiring URL generated server-side for Gelato.
 
 To test Dream Lake safely, connect the private Blob store to the Vercel project, configure `GELATO_API_KEY` and `GELATO_FILE_URL_SECRET` in Preview, use Stripe test-mode products/prices, keep `GELATO_ORDER_TYPE=draft`, and complete a test checkout. Confirm the shipping quote and review the resulting draft in Gelato before considering production activation. Studio shipping amounts remain unset placeholders until rates are chosen.
 
 For Gelato baskets, the cart collects the country, postal code, and only the recipient/address details needed for fulfillment. It offers the supported Gelato destinations for this 200gsm product. Stripe Checkout does not collect a second shipping address, so the address used for the Gelato quote remains the fulfillment address and the quoted amount is charged as the final shipping price. The server verifies that the address country and postal code match the quote destination before creating checkout.
+
+## Checkout limitations
+
+* Checkout and shipping quotes accept at most **20 line items**. Repeated variants count as separate lines. Quantity defaults to 1; if provided, it must be an integer from **1 to 10**. Long order metadata is split across keys to stay within Stripe's 500-character-per-value and 50-key limits.
+* Only **USD** and **CAD** are supported. Each item must resolve to an active Stripe price in the selected currency.
+* A checkout cannot mix **Gelato** prints with **studio-fulfilled** items.
+* Gelato checkout requires a supported destination from `src/data/gelatoCountries.js`, a postal code, and a complete cart shipping address (recipient name, street, city, country, and postal code; state/province is also required for the US and Canada). The country and postal code must match the shipping quote.
+* Gelato shipping is re-quoted on the server at checkout. If the shipment method or amount changed since the cart quote, checkout returns an updated quote and the customer must review it and retry.
+* Stripe Checkout requires a billing address and collects a phone number. For non-Gelato orders it collects a shipping address limited to the selected country; Gelato uses the address entered in the cart instead.
+* Studio checkout is currently limited to the **US (USD)** and **Canada (CAD)**. Studio shipping amounts and per-item add-ons in `src/server/api/shippingRates.js` are unset, so the cart currently reports that a quote is required and disables checkout. To enable it, configure those rates and the corresponding Stripe rate IDs (`STUDIO_US_PAID_SHIPPING_RATE_ID` / `STUDIO_CA_PAID_SHIPPING_RATE_ID`; free-rate IDs and thresholds are optional).
+* US checkout adds a **50% surcharge** to non-exempt product categories. Open-edition prints and Mail Club products are exempt.
+* Inventory-capped items are reserved during checkout. Checkout sessions expire after **31 minutes by default**. `RESERVATION_TTL_MINUTES` can be increased but not set below 31 minutes; Stripe's Checkout session expiry bounds also apply.
+* Promotion-code entry and automatic tax are not currently enabled in the Stripe Checkout Session.
+* In-process rate limits allow up to 20 checkout requests per IP per minute and 60 shipping-quote requests per IP per minute.
 
 <!-- TODO -->
 <!-- after payment successful, back to artwork or clicking on buttons ake the url change but then page doesn't change accordingly -->

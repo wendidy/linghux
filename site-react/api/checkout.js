@@ -20,6 +20,7 @@ import {
   selectGelatoShipmentMethod,
 } from '../src/server/api/gelato.js'
 import { isGelatoCountryCode } from '../src/data/gelatoCountries.js'
+import { setChunkedMetadataValue } from '../src/server/api/stripeMetadata.js'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
@@ -172,25 +173,6 @@ function addReadableItemMetadata(metadata, lineItems) {
   const titles = lineItems.map((line) => line.itemTitle).filter(Boolean)
   const titleSummary = cleanMetadataText(titles.join(' | '), METADATA_VALUE_MAX_LENGTH)
   if (titleSummary) metadata.artwork_titles = titleSummary
-
-  lineItems.forEach((line, index) => {
-    const number = index + 1
-    if (line.itemTitle) {
-      metadata[`item_${number}_title`] = line.itemTitle
-    }
-
-    const details = cleanMetadataText(
-      [
-        line.itemSize ? `size: ${line.itemSize}` : null,
-        `qty: ${line.quantity}`,
-        `id: ${line.itemId}`,
-      ].filter(Boolean).join(' | '),
-      METADATA_VALUE_MAX_LENGTH
-    )
-    if (details) {
-      metadata[`item_${number}_details`] = details
-    }
-  })
 }
 
 async function checkoutHandler(req, res) {
@@ -463,7 +445,7 @@ async function checkoutHandler(req, res) {
 
     const metadata = {}
     if (reservationIds.length > 0) {
-      metadata.reservation_ids = JSON.stringify(reservationIds)
+      setChunkedMetadataValue(metadata, 'reservation_ids', JSON.stringify(reservationIds))
     }
     // Store currency for reference in webhook
     metadata.currency = currency
@@ -474,13 +456,13 @@ async function checkoutHandler(req, res) {
       metadata.gelato_shipment_method_uid = gelatoShipmentMethod.shipmentMethodUid
     }
     if (gelatoLines.length) {
-      metadata.gelato_items = JSON.stringify(
+      setChunkedMetadataValue(metadata, 'gelato_items', JSON.stringify(
         gelatoLines.map((line) => [
           line.itemId,
           line.quantity,
           line.catalogVariant?.gelatoProductUid || null,
         ])
-      )
+      ))
     }
     if (shippingRateId) metadata.shipping_rate_id = shippingRateId
     if (gelatoLines.length) metadata.gelato_shipping_line_item = '1'
@@ -492,7 +474,7 @@ async function checkoutHandler(req, res) {
       size: line.itemSize,
       quantity: line.quantity,
     }))
-    metadata.items = JSON.stringify(itemMetadata)
+    setChunkedMetadataValue(metadata, 'items', JSON.stringify(itemMetadata))
     addReadableItemMetadata(metadata, lineItems)
 
     const checkoutLineItems = lineItems.map((line) => checkoutLineItemFor(line, shippingCountry))

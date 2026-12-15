@@ -30,7 +30,7 @@ describe('Gelato API helpers', () => {
     expect(verifyGelatoPrintFileRequest(request)).toBe('dreamLake/dreamLake-4x5.jpg')
   })
 
-  it('selects the private Blob file based on each supported ratio', () => {
+  it('selects the private Blob file by artwork and supported ratio', () => {
     vi.stubEnv('GELATO_FILE_URL_SECRET', 'test-signing-secret')
     vi.stubEnv('SITE_URL', 'https://linghux.com')
     const expectedPaths = {
@@ -48,6 +48,11 @@ describe('Gelato API helpers', () => {
         Object.fromEntries(new URL(file.url).searchParams.entries())
       )).toBe(expectedPath)
     }
+
+    const [file] = getGelatoPrintFiles('waldenPonds:open-edition-prints:8x10')
+    expect(verifyGelatoPrintFileRequest(
+      Object.fromEntries(new URL(file.url).searchParams.entries())
+    )).toBe('waldenPonds/waldenPonds-4x5.jpg')
   })
 
   it('rejects sizes with no print file ratio mapping', () => {
