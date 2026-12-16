@@ -86,7 +86,7 @@ export default function MailClub() {
             <h2>How the club works</h2>
           </header>
           <p>
-            Mail is sent during the first week of each month using an untracked stamp. This helps keep the cost down and adds a little mystery to its arrival. We ship to every country from Canada🇨🇦. Please allow up to 21 business days for delivery.
+            Mail is sent during the first week of each month using an untracked stamp. This helps keep the cost down and adds a little mystery to its arrival. We ship to every country from Canada🇨🇦. Please allow up to 7 business days for delivery.
           </p>
           <p>
             Join by the 25th of the month to receive the current month’s mailer. If you join after the 25th, you will subscribe to the next month’s mailer.
