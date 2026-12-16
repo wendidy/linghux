@@ -1,3 +1,8 @@
+import {
+  getGelatoPrintRatioForSize,
+  getGelatoVariantForSize,
+} from './gelatoProducts.js'
+
 function gallery(dir, fileNames) {
   return fileNames.map((fileName) => `/images/${dir}/${fileName}`)
 }
@@ -18,14 +23,25 @@ function variantIdFor(artworkId, category, size) {
 }
 
 function buildPrintVariants(item) {
-  const sizes = Array.isArray(item.size) ? item.size.filter(Boolean) : []
+  const sizes = Array.isArray(item.size) ? [...new Set(item.size.filter(Boolean))] : []
   if (!PRINT_CATEGORIES.has(item.category) || !item.id || sizes.length === 0) return null
 
-  return sizes.map((size) => ({
-    id: variantIdFor(item.id, item.category, size),
-    size,
-    framedSize: item.framedSize,
-  }))
+  return sizes.map((size) => {
+    const gelatoVariant = item.category === 'open-edition-prints'
+      ? getGelatoVariantForSize(size)
+      : null
+
+    return {
+      id: variantIdFor(item.id, item.category, size),
+      size,
+      framedSize: item.framedSize,
+      fulfillment: item.category === 'open-edition-prints' ? 'gelato' : 'studio',
+      gelatoProductUid: gelatoVariant?.productUid || null,
+      gelatoPrintFileRatio: gelatoVariant ? getGelatoPrintRatioForSize(size) : null,
+      printFileKey: gelatoVariant ? null : null,
+      shippingClass: gelatoVariant ? 'print-small' : 'print-medium',
+    }
+  })
 }
 
 const originals = [ 
@@ -256,97 +272,10 @@ const limitedEditionPrints = [
 
 const openEditionPrints = [
   {
-    id: 'dreamLake',
-    category: 'open-edition-prints',
-    title: 'Dream Lake',
-    size: ['8x10', '11x17','13x19', '17x22'],
-    date: '2024-09-08',
-    location: 'Rocky Mountain National Park, Colorado, USA',
-    image: '/images/dreamLake/dreamLake.jpg',
-    images: gallery('dreamLake', ['dreamLake.jpg', 'dreamLake-mock.jpeg']),
-    description: 'It was the first time I set foot in Rocky Mountain National Park — a place that would later become my refuge for two years. Sitting beside the lake, I watched clouds veil the sun and bring down the snowflakes of September, accompanied by a group of chipmunks awaiting their familiar feast. It felt like slipping into a dream just like its name..'
-  },
-  {
-    id: 'sidney',
-    category: 'open-edition-prints',
-    title: 'Sidney',
-    size: ['8x10', '11x17','13x19', '17x22'],
-    date: '2022-08-26',
-    location: 'Sidney, BC, Canada',
-    image: '/images/sidney/sidney.jpg',
-    images: gallery('sidney', ['sidney.jpg', 'sidney-mock.jpeg']),
-    description: 'I was on a ferry from Vancouver to Victoria when I came upon an artist painting the ocean beneath the sun. I was mesmerized by the way her brush moved, and it inspired me toward a new style in my own work - this piece, Sidney, marks that beginning. My companions wandered off to a local market while I stayed behind, seated on a rock by the shore, painting this scene. Clouds drifted between the distant mountains; it was a quiet afternoon, steeped in the scent of the sea.'  },  
-  {
-    id: 'peleeIsland',
-    category: 'open-edition-prints',
-    title: 'Pelee Island',
-    size: ['5x7','8x10','11x17','17x22'],
-    date: '2024-05-19',
-    location: 'Pelee Island, Ontario, Canada',
-    image: '/images/peleeIsland/peleeIsland.jpg',
-    images: gallery('peleeIsland', ['peleeIsland.jpg', 'peleeIsland-mock.jpeg']),
-    description: 'Have you ever watched a snake move through water with that fluid, impossible velocity? Sitting on the dock, I was startled at first by the little creatures swimming past. But they were entirely indifferent to me, absorbed in their own busy lives. I was quite comfortable being the invisible observer of the fish, herons, snakes, muskrats, and the lighthouse dissolving in the distance. Silence, when you let it, becomes the most profound form of connection with the world.'
-  },
-  {
-    id: 'universityOfDenver',
-    category: 'open-edition-prints',
-    title: 'University of Denver',
-    size: ['8x10', '13x19','17x22'],
-    date: '2024-11-15',
-    location: 'Denver, Colorado, USA',
-    image: '/images/universityOfDenver/universityOfDenver.jpg',
-    images: gallery('universityOfDenver', ['universityOfDenver.jpg', 'universityOfDenver-mock.jpeg']),
-    description: 'My friend and I arrived early to Denver to slip ahead of the traffic before the concert. The University of Denver surprised me — intimate in scale, with white and red lounge chairs scattered across the grounds like punctuation among the trees. The accent colours caught the afternoon light with quiet confidence. I found shelter beneath a full-leafed canopy and let one red chair become the whole story.'
-  },
-  {
-    id: 'waldenPonds',
-    category: 'open-edition-prints',
-    title: 'Walden Ponds',
-    size: ['8x10', '11x17','13x19'],
-    date: '2024-09-28',
-    location: 'Boulder, Colorado, USA',
-    image: '/images/waldenPonds/waldenPonds.jpg',
-    images: gallery('waldenPonds', ['waldenPonds.jpg', 'waldenPonds-mock.jpeg']),
-    description: 'Walden Ponds Wildlife Habitat unfolds as a series of quiet pools scattered across Boulder\'s edge. A family of geese claimed the first; more had settled in the second, unhurried and entirely unbothered by my arrival. For once, there was a bench — positioned as though someone had known exactly where to place it for the best views. The sunlight had chosen one patch of water and was doing something extraordinary with it.'
-  },
-  {
-    id: 'goreCreek',
-    category: 'open-edition-prints',
-    title: 'Gore Creek',
-    size: ['8x10', '11x17','13x19'],
-    date: '2024-10-07',
-    location: 'Vail, Colorado, USA',
-    image: '/images/goreCreek/goreCreek.jpg',
-    images: gallery('goreCreek', ['goreCreek.png', 'goreCreek-mock.jpeg']),
-    description: 'Vail — the reputation of this town travels far. I went there not for the snow, but for the aspen trees in fall. Layers of evergreen pressed in around them, creating depth and a palette of colours, all of it reflected perfectly in the creek. I sat watching the people fishing, half-listening to the birds.'
-  },
-  {
-    id: 'theLaughingGoat',
-    category: 'open-edition-prints',
-    title: 'The Laughing Goat',
-    size: ['8x10', '11x17','13x19'],
-    date: '2024-08',
-    location: 'Boulder, Colorado, USA',
-    image: '/images/theLaughingGoat/theLaughingGoat.jpg',
-    images: gallery('theLaughingGoat', ['theLaughingGoat.jpg', 'theLaughingGoat-mock.jpeg']),
-    description: 'I wandered into a busy café in the heart of downtown Boulder and immediately fell in love with its warm wooden interiors and earthy tones. I settled into a corner seat, where I could take in the entire café at once. A man beside me spent the morning in meetings, becoming an unexpected companion to my painting session.' 
-  },
-  {
-    id: 'dakotaRidgePark',
-    category: 'open-edition-prints',
-    title: 'Dakota Ridge Park',
-    size: ['5x7','8x10', '11x17'],
-    date: '2024-10-09',
-    location: 'Boulder, Colorado, USA',
-    image: '/images/dakotaRidgePark/dakotaRidgePark.jpg',
-    images: gallery('dakotaRidgePark', ['dakotaRidgePark.jpg']),
-    description: 'How do you recognize beauty in everyday life? That\'s a question we should all ask ourselves, to appreciate the things we take for granted and feel at peace with our surroundings. What did I see in the playground in an "uneventful" day? A swing set that offered joy to children with trees breathing quietly overhead, in a beautiful happy afternoon.',
-  },
-  {
     id: 'bourtonOnTheWater',
     category: 'open-edition-prints',
     title: 'Bourton-on-the-Water',
-    size: ['5x7','8x10'],
+    size: ['5x7','8x10', '12x16'],
     medium: 'Watercolor and pencil on paper',
     date: '2024-05-31',
     location: 'Bourton-on-the-Water, England',
@@ -355,10 +284,125 @@ const openEditionPrints = [
     description: 'It was a peaceful, sunny day during my graduation trip to England, the Coltwolds looked like a dream from centuries ago. Some sheeps were grazing on the farm, and some were laying down in a circle underneath the giant trees avoiding the sun. My friend and I parted ways to wander separately. I chose a bench beside the river and captured the history of this old town, listening to the water flowing. My most cherished encounter: a father urging his daughter for five whole minutes to watch me paint, while she remained entirely unmoved and longed to be anywhere else.'
   },
   {
+    id: 'chateauDeVersailles',
+    category: 'open-edition-prints',
+    title: 'Château De Versailles',
+    size: ['5x7','8x10','12x16'],
+    medium: 'Watercolor and pencil on paper',
+    date: '2024-06-02',
+    location: 'Chateau De Versailles, France',
+    image: '/images/chateauDeVersailles/chateauDeVersailles.jpg',
+    images: gallery('chateauDeVersailles', ['chateauDeVersailles.jpg']),
+    description: 'The day was warm and filled with light. In front of the palace, families had spread themselves across the lawns with their picnics, and ducks claimed the Grand Canal as their own lunch spot. A little girl was very curious about the painting, but was too shy to ask — until her mother approached politely. Neither of us spoke the other\'s language, yet we shared a moment of warmth and kindness through the canvas between us.'
+  },
+  {
+    id: 'columbiaLake',
+    category: 'open-edition-prints',
+    title: 'Columbia Lake',
+    size: ['5x7','8x10','12x16'],
+    medium: 'Watercolor and pencil on paper',
+    date: '2024-06-02',
+    location: 'Waterloo, ON, Canada',
+    image: '/images/columbiaLake/columbiaLake.jpg',
+    images: gallery('columbiaLake', ['columbiaLake.jpg']),
+    description: ''
+  },
+  {
+    id: 'cootLake',
+    category: 'open-edition-prints',
+    title: 'Coot Lake',
+    size: ['5x7','8x10'],
+    medium: 'Watercolor and pencil on paper',
+    date: '2024-06-02',
+    location: 'Boulder, Colorado, USA',
+    image: '/images/cootLake/cootLake.jpg',
+    images: gallery('cootLake', ['cootLake.jpg']),
+    description: ''
+  },
+  {
+    id: 'dakotaRidgePark',
+    category: 'open-edition-prints',
+    title: 'Dakota Ridge Park',
+    size: ['5x7','8x10', '12x16'],
+    date: '2024-10-09',
+    location: 'Boulder, Colorado, USA',
+    image: '/images/dakotaRidgePark/dakotaRidgePark.jpg',
+    images: gallery('dakotaRidgePark', ['dakotaRidgePark.jpg']),
+    description: 'How do you recognize beauty in everyday life? That\'s a question we should all ask ourselves, to appreciate the things we take for granted and feel at peace with our surroundings. What did I see in the playground in an "uneventful" day? A swing set that offered joy to children with trees breathing quietly overhead, in a beautiful happy afternoon.',
+  },
+  {
+    id: 'departureFerry',
+    category: 'open-edition-prints',
+    title: 'Departure Ferry',
+    size: ['5x7','8x10'],
+    medium: 'Watercolor and pencil on paper',
+    date: '2024-06-02',
+    location: 'Boulder, Colorado, USA',
+    image: '/images/departureFerry/departureFerry.jpg',
+    images: gallery('departureFerry', ['departureFerry.jpg']),
+    description: ''
+  },
+  {
+    id: 'dreamLake',
+    category: 'open-edition-prints',
+    title: 'Dream Lake',
+    size: ['8x10', '16x20','24x36'],
+    date: '2024-09-08',
+    location: 'Rocky Mountain National Park, Colorado, USA',
+    image: '/images/dreamLake/dreamLake.jpg',
+    images: gallery('dreamLake', ['dreamLake.jpg', 'dreamLake-mock.jpeg']),
+    description: 'It was the first time I set foot in Rocky Mountain National Park — a place that would later become my refuge for two years. Sitting beside the lake, I watched clouds veil the sun and bring down the snowflakes of September, accompanied by a group of chipmunks awaiting their familiar feast. It felt like slipping into a dream just like its name.'
+  },
+  {
+    id: 'eldoradoCanyon',
+    category: 'open-edition-prints',
+    title: 'Eldorado Canyon',
+    size: ['8x10', '16x20','24x36'],
+    date: '2024-09-08',
+    location: 'Eldorado Canyon, Colorado, USA',
+    image: '/images/eldoradoCanyon/eldoradoCanyon.jpg',
+    images: gallery('eldoradoCanyon', ['eldoradoCanyon.jpg', 'eldoradoCanyon-mock.jpeg']),
+    description: ''
+  },
+  // {
+  //   id: 'goreCreek',
+  //   category: 'open-edition-prints',
+  //   title: 'Gore Creek',
+  //   size: ['8x10', '12x18'],
+  //   date: '2024-10-07',
+  //   location: 'Vail, Colorado, USA',
+  //   image: '/images/goreCreek/goreCreek.jpg',
+  //   images: gallery('goreCreek', ['goreCreek.png', 'goreCreek-mock.jpeg']),
+  //   description: 'Vail — the reputation of this town travels far. I went there not for the snow, but for the aspen trees in fall. Layers of evergreen pressed in around them, creating depth and a palette of colours, all of it reflected perfectly in the creek. I sat watching the people fishing, half-listening to the birds.'
+  // },
+  //  {
+  //   id: 'grossReservoir',
+  //   category: 'open-edition-prints',
+  //   title: 'Gross Reservoir',
+  //   size: ['5x7','8x10'],
+  //   medium: 'Watercolor and pencil on paper',
+  //   date: '2024-06-02',
+  //   location: 'Boulder, Colorado, USA',
+  //   image: '/images/grossReservoir/grossReservoir.jpg',
+  //   images: gallery('grossReservoir', ['grossReservoir.jpg']),
+  //   description: ''
+  // },
+  {
+    id: 'harboursidePark',
+    category: 'open-edition-prints',
+    title: 'Harbourside Park',
+    size: ['5x7','8x10'],
+    date: '2023',
+    location: 'St John\'s, Newfoundland and Labrador, Canada',
+    image: '/images/harboursidePark/harboursidePark.jpg',
+    images: gallery('harboursidePark', ['harboursidePark.jpg']),
+    description: 'Just beside the Terry Fox Mile Zero memorial, a girl lay stretched out on the deck while I sat on a nearby bench. The statue of Terry Fox cast a quiet solemnity over the harbour — and over me. Overlooking the Atlantic, St. John\'s was where he began his cross-Canada run: a man who chose, against every limit, how to live. I found myself pondering over that for a long time.'
+  },
+  {
     id: 'lakeOfTwoRivers',
     category: 'open-edition-prints',
     title: 'Lake of Two Rivers',
-    size: ['5x7','8x10', '11x17'],
+    size: ['5x7','8x10','16x20'],
     date: '2023-08-28',
     medium: 'Watercolor on paper',
     location: 'Algonquin Provincial Park, Ontario, Canada',
@@ -367,74 +411,15 @@ const openEditionPrints = [
     description: 'We happened upon a quiet beach in the late afternoon — a canoe resting on the shore, unattended, untethered. As the sun descended, I watched the small waves nudge it again and again, and felt something like loneliness settle over the scene. Would it feel abandoned when it\'s dark? Or perhaps I was the one projecting — perhaps it was entirely in its element, having the time of its life, content with the solitude I had yet to make peace with.'
   },
   {
-    id: 'chateauDeVersailles',
+    id: 'leftHandValley',
     category: 'open-edition-prints',
-    title: 'Château De Versailles',
-    size: ['5x7','8x10'],
-    medium: 'Watercolor and pencil on paper',
-    date: '2024-06-02',
-    location: 'Chateau De Versailles, France',
-    image: '/images/chateauDeVersailles/chateauDeVersailles.jpg',
-    images: gallery('chateauDeVersailles', ['chateauDeVersailles.jpg']),
-    description: 'The day was warm and filled with light. In front of the palace, families had spread themselves across the lawns with their picnics, and ducks claimed the Grand Canal as their own lunch spot. A little girl was very curious about the painting, but was too shy to ask — until her mother approached politely. Neither of us spoke the other\'s language, yet we shared a moment of warmth and kindness through the canvas between us.'
-  },
-    // description: 'During my studies in college, we didn\'t have a lot free time to do anything other than studying. Friends enjoyed each other\'s company in the cafetria and classrooms - whispering unrelated subjects that annoyed the other classmates a bit too much. We decided to do a picnic for once and went to the river bank by Columbia Lake. It was a nice get away from the busy campus life, and really enjoyed the nature as we should be.'
-  {
-    id: 'petitPalais',
-    category: 'open-edition-prints',
-    title: 'Petit Palais',
-    size: ['5x7','8x10'],
-    date: '2024-06-03',
-    location: 'Paris, France',
-    image: '/images/petitPalais/petitPalais.jpg',
-    images: gallery('petitPalais', ['petitPalais.jpg']),
-    description: 'My friend had gone to Vimy to visit the memorial for his great-grandfather, and I was left to wander Paris alone — my first time in France. I gave myself courage to feel comfortable being with myself, and absorb what I might only ever witness once. At the Petit Palais near the Louvre, the flower arrangements stilled me completely. I sat not on the bench but behind it, and painted from there.'
-  },
-  {
-    id: 'rooseveltPark',
-    category: 'open-edition-prints',
-    title: 'Roosevelt Park',
-    size: ['8x10', '11x17','13x19'],
-    medium: 'Watercolor and pencil on paper',
-    date: '2024-09-15',
-    location: 'Longmont, CO, USA',
-    image: '/images/rooseveltPark/rooseveltPark.jpg',
-    images: gallery('rooseveltPark', ['rooseveltPark.jpg', 'rooseveltPark-mock.jpeg']),
-    description: 'It was a pleasure to be joining the Artists\' Guild for a get together in Roosevelt Park. I was most fond of the flora beautifully arranged in the garden, and the way the man made objects interwined with nature. As usual, I sat on the ground and let the scene come to me.',
-  },
-  {
-    id: 'oxenPond',
-    category: 'open-edition-prints',
-    title: 'Oxen Pond',
-    size: ['8x10', '11x17','13x19', '17x22'],
-    medium: 'Watercolor and pencil on paper',
-    date: '2022-07-10',
-    location: 'St John\'s, Newfoundland, Canada',
-    image: '/images/oxenPond/oxenPond.jpg',
-    images: gallery('oxenPond', ['oxenPond.jpg', 'oxenPond-mock.jpeg']),
-    description: 'The sun was beaming down on the pond, and I must have stilled myself enough to watch a group of ducks edge toward the shore and gather near my feet, unbothered. Some dove beneath the surface to graze on algae; others simply rested. I captured one of them with their head submerged and their butt skyward, it was such an adorable scene to watch.'
-  },
-  {
-    id: 'harboursidePark',
-    category: 'open-edition-prints',
-    title: 'Harbourside Park',
-    size: ['5x7','8x10'],
-    date: '2023',
-    location: 'Toronto, Ontario, Canada',
-    image: '/images/harboursidePark/harboursidePark.jpg',
-    images: gallery('harboursidePark', ['harboursidePark.jpg']),
-    description: 'Just beside the Terry Fox Mile Zero memorial, a girl lay stretched out on the deck while I sat on a nearby bench. The statue of Terry Fox cast a quiet solemnity over the harbour — and over me. Overlooking the Atlantic, St. John\'s was where he began his cross-Canada run: a man who chose, against every limit, how to live. I found myself pondering over that for a long time.'
-  },
-  {
-    id: 'signalHill',
-    category: 'open-edition-prints',
-    title: 'Signal Hill',
-    size: ['8x10', '11x17','13x19'],
-    date: '2022-07-16',
-    location: 'St John\'s, Newfoundland, Canada',
-    image: '/images/signalHill/signalHill.jpg',
-    images: gallery('signalHill', ['signalHill.jpg', 'signalHill-mock.jpeg']),
-    description: 'Life, work, and relationships were slowly wearing me down — so I made the decision to take my first solo trip to the east coast of Canada. Solitude is terrifying, yet it offers something irreplaceable: the unhurried introspective moments to get to know yourself better. I climbed the road\'s edge to visit the old landmark of St John\'s - Signal Hill. I sat in the endless sweep of grass, watching ships pass in and out of the harbour, humpbacks float up and down the ocean — just like what the landmark has done for over 350 years.'
+    title: 'Left Hand Valley',
+    size: ['8x10', '16x20'],
+    date: '2024-09-08',
+    location: 'Left Hand Valley, Colorado, USA',
+    image: '/images/leftHandValley/leftHandValley.jpg',
+    images: gallery('leftHandValley', ['leftHandValley.jpg', 'leftHandValley-mock.jpeg']),
+    description: ''
   },
   {
     id: 'marshallLake',
@@ -451,24 +436,126 @@ const openEditionPrints = [
     id: 'neckPoint',
     category: 'open-edition-prints',
     title: 'Neck Point',
-    size: ['8x10', '11x17','13x19'],
+    size: ['8x10', '16x20'],
     date: '2022-08-29',
     location: 'Nanaimo, British Columbia, Canada',
     image: '/images/neckPoint/neckPoint.jpg',
     images: gallery('neckPoint', ['neckPoint.jpg']),
     description: 'If you ask me the finest place in British Columbia, I will always say Vancouver Island. Something shifts when you cross the strait from the mainland — the air loosens, the pace unravels. Water has run through so much of my work; I\'m drawn to its softness and its force in equal measure. My friends set off on the trail while I stayed behind to sit with the water, which has always been enough.'
   },
-  {
-    id: 'pacificBeach',
-    category: 'open-edition-prints',
-    title: 'Pacific Beach',
-    size: ['8x10', '11x17','13x19'],
-    date: '2025-05-26',
-    location: 'San Diego, California, USA',
-    image: '/images/pacificBeach/pacificBeach.jpg',
-    images: gallery('pacificBeach', ['pacificBeach.jpg', 'pacificBeach-mock.jpeg', 'pacificBeach1-mock.jpeg']),
-    description: 'My friends insisted I experience La Jolla and Pacific Beach — a proper initiation into San Diego\'s coastal world. We settled on the sand together, and I sat on the edge of a beach towel, very aware of being the third wheel. Still, the deck floated out there amid the turqoise water and the cloudless sky — and I was, quietly, impossibly glad to be there.'
-  },
+  // {
+  //   id: 'oxenPond',
+  //   category: 'open-edition-prints',
+  //   title: 'Oxen Pond',
+  //   size: ['8x10', '12x18', '16x20'],
+  //   medium: 'Watercolor and pencil on paper',
+  //   date: '2022-07-10',
+  //   location: 'St John\'s, Newfoundland, Canada',
+  //   image: '/images/oxenPond/oxenPond.jpg',
+  //   images: gallery('oxenPond', ['oxenPond.jpg', 'oxenPond-mock.jpeg']),
+  //   description: 'The sun was beaming down on the pond, and I must have stilled myself enough to watch a group of ducks edge toward the shore and gather near my feet, unbothered. Some dove beneath the surface to graze on algae; others simply rested. I captured one of them with their head submerged and their butt skyward, it was such an adorable scene to watch.'
+  // },
+  // {
+  //   id: 'pacificBeach',
+  //   category: 'open-edition-prints',
+  //   title: 'Pacific Beach',
+  //   size: ['8x10', '12x18'],
+  //   date: '2025-05-26',
+  //   location: 'San Diego, California, USA',
+  //   image: '/images/pacificBeach/pacificBeach.jpg',
+  //   images: gallery('pacificBeach', ['pacificBeach.jpg', 'pacificBeach-mock.jpeg', 'pacificBeach1-mock.jpeg']),
+  //   description: 'My friends insisted I experience La Jolla and Pacific Beach — a proper initiation into San Diego\'s coastal world. We settled on the sand together, and I sat on the edge of a beach towel, very aware of being the third wheel. Still, the deck floated out there amid the turqoise water and the cloudless sky — and I was, quietly, impossibly glad to be there.'
+  // },
+  // {
+  //   id: 'peleeIsland',
+  //   category: 'open-edition-prints',
+  //   title: 'Pelee Island',
+  //   size: ['5x7','8x10','12x18','16x20'],
+  //   date: '2024-05-19',
+  //   location: 'Pelee Island, Ontario, Canada',
+  //   image: '/images/peleeIsland/peleeIsland.jpg',
+  //   images: gallery('peleeIsland', ['peleeIsland.jpg', 'peleeIsland-mock.jpeg']),
+  //   description: 'Have you ever watched a snake move through water with that fluid, impossible velocity? Sitting on the dock, I was startled at first by the little creatures swimming past. But they were entirely indifferent to me, absorbed in their own busy lives. I was quite comfortable being the invisible observer of the fish, herons, snakes, muskrats, and the lighthouse dissolving in the distance. Silence, when you let it, becomes the most profound form of connection with the world.'
+  // },
+  //   // description: 'During my studies in college, we didn\'t have a lot free time to do anything other than studying. Friends enjoyed each other\'s company in the cafetria and classrooms - whispering unrelated subjects that annoyed the other classmates a bit too much. We decided to do a picnic for once and went to the river bank by Columbia Lake. It was a nice get away from the busy campus life, and really enjoyed the nature as we should be.'
+  // {
+  //   id: 'petitPalais',
+  //   category: 'open-edition-prints',
+  //   title: 'Petit Palais',
+  //   size: ['5x7','8x10'],
+  //   date: '2024-06-03',
+  //   location: 'Paris, France',
+  //   image: '/images/petitPalais/petitPalais.jpg',
+  //   images: gallery('petitPalais', ['petitPalais.jpg']),
+  //   description: 'My friend had gone to Vimy to visit the memorial for his great-grandfather, and I was left to wander Paris alone — my first time in France. I gave myself courage to feel comfortable being with myself, and absorb what I might only ever witness once. At the Petit Palais near the Louvre, the flower arrangements stilled me completely. I sat not on the bench but behind it, and painted from there.'
+  // },
+  // {
+  //   id: 'rooseveltPark',
+  //   category: 'open-edition-prints',
+  //   title: 'Roosevelt Park',
+  //   size: ['8x10', '12x18'],
+  //   medium: 'Watercolor and pencil on paper',
+  //   date: '2024-09-15',
+  //   location: 'Longmont, CO, USA',
+  //   image: '/images/rooseveltPark/rooseveltPark.jpg',
+  //   images: gallery('rooseveltPark', ['rooseveltPark.jpg', 'rooseveltPark-mock.jpeg']),
+  //   description: 'It was a pleasure to be joining the Artists\' Guild for a get together in Roosevelt Park. I was most fond of the flora beautifully arranged in the garden, and the way the man made objects interwined with nature. As usual, I sat on the ground and let the scene come to me.',
+  // },
+  // {
+  //   id: 'sidney',
+  //   category: 'open-edition-prints',
+  //   title: 'Sidney',
+  //   size: ['8x10', '12x18', '16x20'],
+  //   date: '2022-08-26',
+  //   location: 'Sidney, BC, Canada',
+  //   image: '/images/sidney/sidney.jpg',
+  //   images: gallery('sidney', ['sidney.jpg', 'sidney-mock.jpeg']),
+  //   description: 'I was on a ferry from Vancouver to Victoria when I came upon an artist painting the ocean beneath the sun. I was mesmerized by the way her brush moved, and it inspired me toward a new style in my own work - this piece, Sidney, marks that beginning. My companions wandered off to a local market while I stayed behind, seated on a rock by the shore, painting this scene. Clouds drifted between the distant mountains; it was a quiet afternoon, steeped in the scent of the sea.'  },
+  // {
+  //   id: 'signalHill',
+  //   category: 'open-edition-prints',
+  //   title: 'Signal Hill',
+  //   size: ['8x10', '12x18'],
+  //   date: '2022-07-16',
+  //   location: 'St John\'s, Newfoundland, Canada',
+  //   image: '/images/signalHill/signalHill.jpg',
+  //   images: gallery('signalHill', ['signalHill.jpg', 'signalHill-mock.jpeg']),
+  //   description: 'Life, work, and relationships were slowly wearing me down — so I made the decision to take my first solo trip to the east coast of Canada. Solitude is terrifying, yet it offers something irreplaceable: the unhurried introspective moments to get to know yourself better. I climbed the road\'s edge to visit the old landmark of St John\'s - Signal Hill. I sat in the endless sweep of grass, watching ships pass in and out of the harbour, humpbacks float up and down the ocean — just like what the landmark has done for over 350 years.'
+  // },
+  // {
+  //   id: 'theLaughingGoat',
+  //   category: 'open-edition-prints',
+  //   title: 'The Laughing Goat',
+  //   size: ['8x10', '12x18'],
+  //   date: '2024-08',
+  //   location: 'Boulder, Colorado, USA',
+  //   image: '/images/theLaughingGoat/theLaughingGoat.jpg',
+  //   images: gallery('theLaughingGoat', ['theLaughingGoat.jpg', 'theLaughingGoat-mock.jpeg']),
+  //   description: 'I wandered into a busy café in the heart of downtown Boulder and immediately fell in love with its warm wooden interiors and earthy tones. I settled into a corner seat, where I could take in the entire café at once. A man beside me spent the morning in meetings, becoming an unexpected companion to my painting session.'
+  // },
+  // {
+  //   id: 'universityOfDenver',
+  //   category: 'open-edition-prints',
+  //   title: 'University of Denver',
+  //   size: ['8x10', '12x18','16x20'],
+  //   date: '2024-11-15',
+  //   location: 'Denver, Colorado, USA',
+  //   image: '/images/universityOfDenver/universityOfDenver.jpg',
+  //   images: gallery('universityOfDenver', ['universityOfDenver.jpg', 'universityOfDenver-mock.jpeg']),
+  //   description: 'My friend and I arrived early to Denver to slip ahead of the traffic before the concert. The University of Denver surprised me — intimate in scale, with white and red lounge chairs scattered across the grounds like punctuation among the trees. The accent colours caught the afternoon light with quiet confidence. I found shelter beneath a full-leafed canopy and let one red chair become the whole story.'
+  // },
+  // {
+  //   id: 'waldenPonds',
+  //   category: 'open-edition-prints',
+  //   title: 'Walden Ponds',
+  //   size: ['8x10', '12x18'],
+  //   date: '2024-09-28',
+  //   location: 'Boulder, Colorado, USA',
+  //   image: '/images/waldenPonds/waldenPonds.jpg',
+  //   images: gallery('waldenPonds', ['waldenPonds.jpg', 'waldenPonds-mock.jpeg']),
+  //   description: 'Walden Ponds Wildlife Habitat unfolds as a series of quiet pools scattered across Boulder\'s edge. A family of geese claimed the first; more had settled in the second, unhurried and entirely unbothered by my arrival. For once, there was a bench — positioned as though someone had known exactly where to place it for the best views. The sunlight had chosen one patch of water and was doing something extraordinary with it.'
+  // },
+
 ]
 const rawItems = [
   ...originals,
@@ -480,6 +567,12 @@ export const items = rawItems.map((item) => {
   const variants = buildPrintVariants(item)
   return {
     ...item,
+    fulfillment: item.category === 'open-edition-prints' ? 'gelato' : 'studio',
+    shippingClass: item.category === 'open-edition-prints'
+      ? 'print-medium'
+      : item.category === 'limited-edition-prints'
+        ? 'print-small'
+        : 'original-small',
     slug: item.id,
     defaultVariantId: variants?.[0]?.id || item.id,
     variants,

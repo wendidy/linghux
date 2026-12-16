@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { reserveInventory, finalizeReservations, releaseReservations, cleanupExpiredReservations } from '../inventory.js'
+import { reserveInventory, finalizeReservations, releaseReservations, cleanupExpiredReservations } from '../../src/server/api/inventory.js'
 
 // Mock db.js
-vi.mock('../db.js', () => ({
+vi.mock('../../src/server/api/db.js', () => ({
   withClient: vi.fn(async (callback) => {
     const mockClient = {
       query: vi.fn(async (sql, params) => {
@@ -40,7 +40,7 @@ vi.mock('../db.js', () => ({
   }),
 }))
 
-import { withClient } from '../db.js'
+import { withClient } from '../../src/server/api/db.js'
 
 describe('Inventory Management', () => {
   beforeEach(() => {
@@ -126,7 +126,7 @@ describe('Inventory Management', () => {
 
     it('should handle insufficient inventory', async () => {
       // Mock the client to return insufficient inventory
-      const { withClient: mockWithClient } = await import('../db.js')
+      const { withClient: mockWithClient } = await import('../../src/server/api/db.js')
       mockWithClient.mockImplementationOnce(async (callback) => {
         const mockClient = {
           query: vi.fn(async (sql) => {
@@ -189,7 +189,7 @@ describe('Inventory Management', () => {
 
     it('should finalize expired reservations without subtracting reserved twice', async () => {
       const inventoryUpdateParams = []
-      const { withClient: mockWithClient } = await import('../db.js')
+      const { withClient: mockWithClient } = await import('../../src/server/api/db.js')
       mockWithClient.mockImplementationOnce(async (callback) => {
         const mockClient = {
           query: vi.fn(async (sql, params) => {
@@ -250,7 +250,7 @@ describe('Inventory Management', () => {
   describe('cleanupExpiredReservations', () => {
     it('should expire stale holds and release reserved counts', async () => {
       const inventoryUpdateParams = []
-      const { withClient: mockWithClient } = await import('../db.js')
+      const { withClient: mockWithClient } = await import('../../src/server/api/db.js')
       mockWithClient.mockImplementationOnce(async (callback) => {
         const mockClient = {
           query: vi.fn(async (sql, params) => {

@@ -1,6 +1,6 @@
 import Stripe from 'stripe'
-import { fetchPricesByItemIds, fetchPricesByItemIdsAndCurrency, normalizeItemIds, serializePrice } from './stripeProducts.js'
-import { MAX_ITEM_IDS, invalidItemIds, normalizeCurrency, withApiSecurity } from './security.js'
+import { fetchPricesByItemIds, fetchPricesByItemIdsAndCurrency, normalizeItemIds, serializePrice } from '../src/server/api/stripeProducts.js'
+import { MAX_ITEM_IDS, invalidItemIds, normalizeCurrency, withApiSecurity } from '../src/server/api/security.js'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 

@@ -19,7 +19,7 @@ vi.mock('stripe', () => ({
   default: vi.fn(() => mockStripeInstance),
 }))
 
-vi.mock('../stripeProducts.js', () => ({
+vi.mock('../../src/server/api/stripeProducts.js', () => ({
   fetchPricesByItemIds: vi.fn(),
   normalizeItemIds: vi.fn((ids) => {
     const arr = Array.isArray(ids) ? ids : []
@@ -27,13 +27,13 @@ vi.mock('../stripeProducts.js', () => ({
   }),
 }))
 
-vi.mock('../db.js', () => ({
+vi.mock('../../src/server/api/db.js', () => ({
   withClient: vi.fn(),
 }))
 
 import handler from '../availability.js'
-import { fetchPricesByItemIds, normalizeItemIds } from '../stripeProducts.js'
-import { withClient } from '../db.js'
+import { fetchPricesByItemIds, normalizeItemIds } from '../../src/server/api/stripeProducts.js'
+import { withClient } from '../../src/server/api/db.js'
 
 describe('Availability API Handler', () => {
   let req, res
@@ -239,7 +239,7 @@ describe('Availability API Handler', () => {
         new Map([['item_1', createPriceEntry()]])
       )
       // Mock inventory to be sold out: cap=100, sold=100, reserved=0
-      vi.doMock('../db.js', () => ({
+      vi.doMock('../../src/server/api/db.js', () => ({
         withClient: vi.fn(async (callback) => {
           return callback({
             query: vi.fn(async () => ({

@@ -40,7 +40,19 @@ function normalizeLineItems(lineItems, orderId) {
 
 function buildOrderRecord(session, items) {
   const customerDetails = session.customer_details || {}
-  const shippingDetails = session.shipping_details || {}
+  const paymentIntentShipping = session.shipping?.address
+    ? {
+        name: session.shipping.name,
+        phone: session.shipping.phone,
+        address: session.shipping.address,
+      }
+    : null
+  const shippingDetails = session.shipping_details?.address
+    ? session.shipping_details
+    : session.collected_information?.shipping_details
+      || paymentIntentShipping
+      || session.shipping_details
+      || {}
 
   return {
     id: session.id,
@@ -54,7 +66,13 @@ function buildOrderRecord(session, items) {
     shippingAddress: normalizeAddress(shippingDetails.address),
     billingAddress: normalizeAddress(customerDetails.address),
     currency: session.currency || items[0]?.currency || null,
-    amountSubtotal: typeof session.amount_subtotal === 'number' ? session.amount_subtotal : null,
+    amountSubtotal: typeof session.amount_subtotal === 'number'
+      ? session.amount_subtotal - (
+          session.metadata?.gelato_shipping_line_item === '1'
+            ? Number.parseInt(session.metadata?.gelato_shipping_cents || '0', 10) || 0
+            : 0
+        )
+      : null,
     amountTotal: typeof session.amount_total === 'number' ? session.amount_total : null,
     paymentStatus: session.payment_status || null,
     items,
