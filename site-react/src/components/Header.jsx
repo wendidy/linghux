@@ -17,8 +17,9 @@ export default function Header(){
     [items]
   )
   const cartLabel = (
-    <span className="cart-link-label" aria-label={`Basket${cartCount > 0 ? `, ${cartCount} items` : ''}`}>
+    <span className="cart-link-label" aria-label={`Cart${cartCount > 0 ? `, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}` : ''}`}>
       <i className="fas fa-shopping-basket" aria-hidden="true" />
+      <span className="cart-link-text">Cart</span>
       {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
     </span>
   )
@@ -27,7 +28,12 @@ export default function Header(){
     <div className="site-header-stack">
       <div className="site-announcement">Worldwide shipping — options and delivery estimates shown at checkout. <Link to="/shipping">more info</Link></div>
       <header id="header">
-        <h1><a href="/">linghux</a></h1>
+        <h1>
+          <Link to="/" className="brand-link">
+            <img src="/favicon.png" className="brand-logo" alt="" aria-hidden="true" />
+            <span>linghux</span>
+          </Link>
+        </h1>
         <nav className="desktop-nav">
           <ul>
             <li><NavLink to="/" className={linkClass}>Home</NavLink></li>
@@ -154,7 +160,7 @@ export default function Header(){
             <li>
               <NavLink
                 to="/cart"
-                className={linkClass}
+                className={({ isActive }) => `mobile-cart-link${isActive ? ' active' : ''}`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 {cartLabel}

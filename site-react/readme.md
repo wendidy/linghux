@@ -180,16 +180,12 @@ For Gelato baskets, the cart collects the country, postal code, and only the rec
 * A checkout cannot mix **Gelato** prints with **studio-fulfilled** items.
 * Gelato checkout requires a supported destination from `src/data/gelatoCountries.js`, a postal code, and a complete cart shipping address (recipient name, street, city, country, and postal code; state/province is also required for the US and Canada). The country and postal code must match the shipping quote.
 * Gelato shipping is re-quoted on the server at checkout. If the shipment method or amount changed since the cart quote, checkout returns an updated quote and the customer must review it and retry.
-* Stripe Checkout requires a billing address and collects a phone number. For non-Gelato orders it collects a shipping address limited to the selected country; Gelato uses the address entered in the cart instead.
+* Stripe Checkout requires a billing address and collects a phone number. For non-Gelato orders it collects a shipping address limited to the selected country; Gelato uses the address entered in the cart instead. Stripe checks required fields and basic address formats, but does not guarantee that an address is deliverable. Pre-payment deliverability checks require collecting the address in the app and integrating an address-validation service.
 * Studio checkout is currently limited to the **US (USD)** and **Canada (CAD)**. Studio shipping amounts and per-item add-ons in `src/server/api/shippingRates.js` are unset, so the cart currently reports that a quote is required and disables checkout. To enable it, configure those rates and the corresponding Stripe rate IDs (`STUDIO_US_PAID_SHIPPING_RATE_ID` / `STUDIO_CA_PAID_SHIPPING_RATE_ID`; free-rate IDs and thresholds are optional).
 * US checkout adds a **50% surcharge** to non-exempt product categories. Open-edition prints and Mail Club products are exempt.
 * Inventory-capped items are reserved during checkout. Checkout sessions expire after **31 minutes by default**. `RESERVATION_TTL_MINUTES` can be increased but not set below 31 minutes; Stripe's Checkout session expiry bounds also apply.
 * Promotion-code entry and automatic tax are not currently enabled in the Stripe Checkout Session.
 * In-process rate limits allow up to 20 checkout requests per IP per minute and 60 shipping-quote requests per IP per minute.
-
-<!-- TODO -->
-<!-- after payment successful, back to artwork or clicking on buttons ake the url change but then page doesn't change accordingly -->
-<!-- shipping address on stripe checkout page maybe shoudl check it's valid? -->
 
 ## 📬 Newsletter (Beehiiv)
 
