@@ -54,11 +54,25 @@ export default function MailClub() {
             </div>
           </div>
         </div>
+    
+              <div className="mail-club-content">
+              <header>
+            <h2>LINGHUX Mailclub December Edition</h2>
+          </header>
+         <img
+          className="mail-club-december"
+          src="/images/mailclub-dec.jpg"
+          alt="December mailclub"
+          title="December mailclub"
+        />
+        </div>
 
         <div className="mail-club-content">
           <header>
             <h2>A quieter road walked together</h2>
           </header>
+
+
           <p>
             Maybe you’re craving a slower rhythm. A little time each month that isn’t about chasing, producing, or keeping up, just you, a brush, and making a painting.          
           </p>
