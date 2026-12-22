@@ -7,6 +7,7 @@ import PriceText from '../components/PriceText'
 import Seo from '../components/Seo'
 import { formatCurrency, PRICE_LABELS } from '../utils/stripePrices'
 import { getEditionLabel, isLimitedEdition, isOpenEdition, isOriginal } from '../utils/artwork'
+import { GELATO_COUNTRIES } from '../data/gelatoCountries'
 import {
   clearPendingCheckoutSession,
   readPendingCheckoutSession,
@@ -25,7 +26,18 @@ export default function Cart() {
     pricesError,
   } = useCart()
   const { currency, setCurrency } = useCurrency()
+  const hasOnlyGelatoItems = items.length > 0 && items.every((item) => isOpenEdition(item))
+  const hasGelatoItems = items.some((item) => isOpenEdition(item))
   const [shippingCountry, setShippingCountry] = useState(() => (currency === 'CAD' ? 'CA' : 'US'))
+  const [postalCode, setPostalCode] = useState('')
+  const [shippingAddress, setShippingAddress] = useState({
+    name: '',
+    line1: '',
+    city: '',
+    state: '',
+  })
+  const [shippingQuote, setShippingQuote] = useState(null)
+  const [shippingQuoteLoading, setShippingQuoteLoading] = useState(false)
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [error, setError] = useState('')
   const itemIds = useMemo(() => items.map((item) => item.priceId || item.id).filter(Boolean), [items])
@@ -43,6 +55,47 @@ export default function Cart() {
   useEffect(() => {
     setShippingCountry(currency === 'CAD' ? 'CA' : 'US')
   }, [currency])
+
+  useEffect(() => {
+    if (!items.length || !shippingCountry) return undefined
+    if (items.some((item) => isOpenEdition(item)) && !postalCode.trim()) {
+      setShippingQuote(null)
+      setShippingQuoteLoading(false)
+      return undefined
+    }
+
+    const controller = new AbortController()
+    setShippingQuoteLoading(true)
+    setShippingQuote(null)
+    const lineItems = items.map((item) => ({
+      id: item.id,
+      quantity: item.quantity,
+    }))
+    fetch('/api/shipping-quote', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        lineItems,
+        country: shippingCountry,
+        postalCode,
+        currency,
+      }),
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        const payload = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(payload.error || 'Unable to calculate shipping')
+        setShippingQuote(payload)
+      })
+      .catch((err) => {
+        if (err?.name === 'AbortError') return
+        setShippingQuote({ error: err.message })
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setShippingQuoteLoading(false)
+      })
+    return () => controller.abort()
+  }, [items, shippingCountry, postalCode, currency])
 
   useEffect(() => {
     const pending = readPendingCheckoutSession()
@@ -132,8 +185,8 @@ export default function Cart() {
     if (/Unable to resolve Stripe .* price/i.test(message)) {
       return 'A price could not be resolved for one or more items. Refresh the page or remove the affected item from your cart.'
     }
-    if (/Shipping is only available within Canada and the United States/i.test(message)) {
-      return 'Shipping is available only to Canada and the United States. Choose a supported shipping country.'
+    if (/Gelato shipping is not available to this country/i.test(message)) {
+      return 'Gelato shipping is not available to this country. Choose another destination.'
     }
     if (/Cart is empty/i.test(message)) {
       return 'Your cart is empty. Add items before checking out.'
@@ -149,6 +202,15 @@ export default function Cart() {
     setIsCheckingOut(true)
 
     try {
+      if (hasGelatoItems && (
+        !shippingAddress.name.trim()
+        || !shippingAddress.line1.trim()
+        || !shippingAddress.city.trim()
+        || (['US', 'CA'].includes(shippingCountry) && !shippingAddress.state.trim())
+      )) {
+        throw new Error('Enter the recipient, street, city, and state or province where required.')
+      }
+
       const missing = items.find(
         (item) => !item.id
       )
@@ -173,11 +235,21 @@ export default function Cart() {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lineItems, currency, shippingCountry }),
+        body: JSON.stringify({
+          lineItems,
+          currency,
+          shippingCountry,
+          postalCode,
+          shippingAddress: { ...shippingAddress, postalCode, country: shippingCountry },
+          gelatoQuote: shippingQuote?.options?.find((option) => option.provider === 'gelato'),
+        }),
       })
 
       if (!res.ok) {
         const payload = await res.json().catch(() => ({}))
+        if (payload?.code === 'gelato_quote_changed' && payload.quote) {
+          setShippingQuote(payload.quote)
+        }
         throw new Error(resolveCheckoutErrorMessage(payload?.error || 'Unable to start checkout'))
       }
 
@@ -228,7 +300,7 @@ export default function Cart() {
                     {isLimitedEdition(item) && (
                       <p className="cart-item-detail">{availabilityLabelForItem(item)}</p>
                     )}
-                    {shippingCountry === 'US' && !isMailClubItem(item) && (
+                    {shippingCountry === 'US' && !isMailClubItem(item) && !isOpenEdition(item) && (
                       <p className="cart-item-tariff-note">
                         US tariff contribution: a 50% surcharge will be added at checkout. <Link to="/shipping">Info</Link>
                       </p>
@@ -286,26 +358,136 @@ export default function Cart() {
                     : (hasMissingPrice ? PRICE_LABELS.unavailable : formatCurrency(subtotal, cartCurrency))}
                 </strong>
               </div>
-              <label className="cart-shipping-country">
-                <span>Ship to</span>
-                <select
-                  value={shippingCountry}
-                  onChange={(event) => {
-                    const country = event.target.value
-                    setShippingCountry(country)
-                    setCurrency(country === 'CA' ? 'CAD' : 'USD')
-                  }}
-                >
-                  <option value="US">United States</option>
-                  <option value="CA">Canada</option>
-                </select>
-              </label>
+              <section className="cart-destination" aria-label="Shipping destination">
+                <div className="cart-destination-fields">
+                  <label className="cart-shipping-country">
+                    <span>Country</span>
+                    <select
+                      value={shippingCountry}
+                      onChange={(event) => {
+                        const country = event.target.value
+                        setShippingCountry(country)
+                        setCurrency(country === 'CA' ? 'CAD' : 'USD')
+                      }}
+                    >
+                      {GELATO_COUNTRIES.map(({ code, name }) => (
+                        <option value={code} key={code}>{name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {hasGelatoItems && (
+                    <label className="cart-shipping-country">
+                      <span>Postal code</span>
+                      <input
+                        type="text"
+                        value={postalCode}
+                        onChange={(event) => setPostalCode(event.target.value)}
+                        autoComplete="postal-code"
+                        placeholder="Postal code"
+                      />
+                    </label>
+                  )}
+                </div>
+                {hasGelatoItems && !postalCode.trim() && (
+                  <p className="cart-shipping-hint">Enter your postal code to see the Gelato shipping quote.</p>
+                )}
+                {hasGelatoItems && (
+                  <div className="cart-delivery-details">
+                    <h4>Delivery details</h4>
+                    <p>Required to prepare your Gelato shipment.</p>
+                    <div className="cart-delivery-fields">
+                      <label className="cart-shipping-country">
+                        <span>Recipient</span>
+                        <input
+                          type="text"
+                          autoComplete="name"
+                          value={shippingAddress.name}
+                          onChange={(event) => setShippingAddress((current) => ({
+                            ...current,
+                            name: event.target.value,
+                          }))}
+                        />
+                      </label>
+                      <label className="cart-shipping-country">
+                        <span>Street address</span>
+                        <input
+                          type="text"
+                          autoComplete="address-line1"
+                          value={shippingAddress.line1}
+                          onChange={(event) => setShippingAddress((current) => ({
+                            ...current,
+                            line1: event.target.value,
+                          }))}
+                        />
+                      </label>
+                      <label className="cart-shipping-country">
+                        <span>City</span>
+                        <input
+                          type="text"
+                          autoComplete="address-level2"
+                          value={shippingAddress.city}
+                          onChange={(event) => setShippingAddress((current) => ({
+                            ...current,
+                            city: event.target.value,
+                          }))}
+                        />
+                      </label>
+                      {['US', 'CA'].includes(shippingCountry) && (
+                        <label className="cart-shipping-country">
+                          <span>State / province</span>
+                          <input
+                            type="text"
+                            autoComplete="address-level1"
+                            value={shippingAddress.state}
+                            onChange={(event) => setShippingAddress((current) => ({
+                              ...current,
+                              state: event.target.value,
+                            }))}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </section>
+              {shippingQuoteLoading && <p className="cart-notice">Calculating shipping…</p>}
+              {shippingQuote?.error && <p className="cart-error">{shippingQuote.error}</p>}
+              {shippingQuote?.options?.length > 0 && (
+                <div className="cart-notice">
+                  {shippingQuote.options.map((option) => (
+                    <div key={option.provider}>
+                      <strong>{option.label}</strong>
+                      <div>
+                        {option.amountCents == null
+                          ? 'Quote required'
+                          : formatCurrency(option.amountCents, option.currency)}
+                        {' · '}{option.estimate}
+                      </div>
+                    </div>
+                  ))}
+                  {shippingQuote.options.length > 1 && (
+                    <div>Your order will arrive in 2 packages.</div>
+                  )}
+                </div>
+              )}
               <div className="cart-summary-actions">
                 <button
                   type="button"
                   className="checkout-primary"
                   onClick={checkout}
-                  disabled={isCheckingOut || items.some((it) => isItemUnavailable(it))}
+                  disabled={
+                    isCheckingOut
+                    || items.some((it) => isItemUnavailable(it))
+                    || shippingQuoteLoading
+                    || (hasGelatoItems && (
+                      !shippingAddress.name.trim()
+                      || !shippingAddress.line1.trim()
+                      || !shippingAddress.city.trim()
+                      || (['US', 'CA'].includes(shippingCountry) && !shippingAddress.state.trim())
+                    ))
+                    || !shippingQuote?.options?.length
+                    || shippingQuote.options.some((option) => option.amountCents == null)
+                  }
                 >
                   {isCheckingOut ? 'Redirecting…' : 'Proceed to Secure Checkout'}
                 </button>

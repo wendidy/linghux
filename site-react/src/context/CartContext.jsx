@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useStripePrices } from '../hooks/useStripePrices'
 import { items as catalogItems } from '../data/portfolio'
 import { isLimitedEdition, isOriginal, isOpenEdition, ARTWORK_CATEGORIES } from '../utils/artwork'
@@ -131,7 +131,7 @@ export function CartProvider({ children }) {
     setItems((prev) => prev.filter((item) => item.id !== id))
   }
 
-  const clearCart = () => setItems([])
+  const clearCart = useCallback(() => setItems([]), [])
 
   const subtotal = useMemo(() => {
     return items.reduce((sum, item) => {

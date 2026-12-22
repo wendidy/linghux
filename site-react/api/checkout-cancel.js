@@ -1,17 +1,12 @@
 import Stripe from 'stripe'
-import { releaseReservations } from './inventory.js'
-import { isValidStripeCheckoutSessionId, withApiSecurity } from './security.js'
+import { releaseReservations } from '../src/server/api/inventory.js'
+import { isValidStripeCheckoutSessionId, withApiSecurity } from '../src/server/api/security.js'
+import { parseChunkedMetadataArray } from '../src/server/api/stripeMetadata.js'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
 function parseReservationIds(metadata) {
-  if (!metadata?.reservation_ids) return []
-  try {
-    const parsed = JSON.parse(metadata.reservation_ids)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
+  return parseChunkedMetadataArray(metadata, 'reservation_ids')
 }
 
 async function reservationIdsForSession(session) {
