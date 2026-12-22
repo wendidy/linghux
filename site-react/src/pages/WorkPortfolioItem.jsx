@@ -322,12 +322,9 @@ export default function WorkPortfolioItem({ category }) {
             <p className="meta-line print-spec">
               <i className="fas fa-leaf entry-icon" aria-hidden="true" />
               <span>
-                This artwork is a museum-grade Giclée print, reproduced with pigment inks on acid-free cotton rag paper.
+                This artwork is reproduced on acid-free cotton rag paper.
               </span>
             </p>
-          )}
-          {openEdition && (
-            <p className="meta-line"><b>Printed near you</b> and shipped worldwide.</p>
           )}
           {!openEdition && (
             <p className="meta-line"><b>Ships from Wendy's studio in Toronto.</b></p>
