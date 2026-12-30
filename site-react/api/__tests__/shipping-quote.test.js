@@ -100,19 +100,63 @@ describe('Shipping quote API', () => {
   })
 
   it('rejects Gelato destinations outside the supported country list', async () => {
-    req.body.country = 'ZZ'
+    req.body.country = 'BI'
 
     await handler(req, res)
 
     expect(res.status).toHaveBeenCalledWith(400)
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
-      error: 'Gelato shipping is not available to this country',
+      error: expect.stringContaining('Gelato cannot ship open edition prints to Burundi'),
       code: 'gelato_country_unavailable',
     }))
     expect(quoteGelato).not.toHaveBeenCalled()
   })
 
-  it('returns an explicit placeholder for undecided studio shipping rates', async () => {
+  it('explains mixed-cart Gelato restrictions while preserving studio eligibility', async () => {
+    req.body = {
+      lineItems: [
+        { id: 'sidney', itemId: 'sidney', category: 'originals', quantity: 1 },
+        {
+          id: 'dreamLake:open-edition-prints:8x10',
+          itemId: 'dreamLake:open-edition-prints:8x10',
+          category: 'open-edition-prints',
+          quantity: 1,
+        },
+      ],
+      country: 'BI',
+      postalCode: 'invalid-but-not-checked-by-studio',
+      currency: 'USD',
+    }
+
+    await handler(req, res)
+
+    expect(res.status).toHaveBeenCalledWith(400)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      error: expect.stringContaining(
+        'Originals and limited edition prints may still ship there'
+      ),
+      code: 'gelato_country_unavailable',
+    }))
+    expect(quoteGelato).not.toHaveBeenCalled()
+  })
+
+  it('blocks destinations that are not legally shippable', async () => {
+    req.body = {
+      lineItems: [{ id: 'sidney', quantity: 1 }],
+      country: 'BH',
+      currency: 'USD',
+    }
+
+    await handler(req, res)
+
+    expect(res.status).toHaveBeenCalledWith(400)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      error: expect.stringContaining('We cannot ship to Bahrain'),
+      code: 'shipping_country_restricted',
+    }))
+  })
+
+  it('quotes the configured studio shipping estimate', async () => {
     req.body = {
       lineItems: [{ id: 'sidney', quantity: 1 }],
       country: 'US',
@@ -126,13 +170,34 @@ describe('Shipping quote API', () => {
     expect(res.json).toHaveBeenCalledWith({
       options: [{
         provider: 'studio',
-        type: 'quote',
-        label: 'Studio: contact for quote',
-        amountCents: null,
+        label: 'Ships from Wendy’s Toronto studio',
+        amountCents: 3000,
         currency: 'USD',
-        estimate: 'Quote required',
+        estimate: '2–7 business days',
       }],
     })
     expect(quoteGelato).not.toHaveBeenCalled()
+  })
+
+  it('uses the rest-of-world studio rate for other selectable countries', async () => {
+    req.body = {
+      lineItems: [{ id: 'sidney', quantity: 1 }],
+      country: 'MH',
+      postalCode: 'not-a-valid-postal-code',
+      currency: 'USD',
+    }
+
+    await handler(req, res)
+
+    expect(res.status).toHaveBeenCalledWith(200)
+    expect(res.json).toHaveBeenCalledWith({
+      options: [{
+        provider: 'studio',
+        label: 'Ships from Wendy’s Toronto studio',
+        amountCents: 7500,
+        currency: 'USD',
+        estimate: '2–4 weeks',
+      }],
+    })
   })
 })

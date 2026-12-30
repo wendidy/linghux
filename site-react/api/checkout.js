@@ -11,7 +11,7 @@ import {
   normalizeCurrency,
   withApiSecurity,
 } from '../src/server/api/security.js'
-import { studioZoneForCountry } from '../src/server/api/shippingRates.js'
+import { studioShippingAmount, studioZoneForCountry } from '../src/server/api/shippingRates.js'
 import { catalogFulfillmentFor } from '../src/server/catalogInventory.js'
 import { items as catalogItems } from '../src/data/portfolio.js'
 import {
@@ -20,6 +20,15 @@ import {
   selectGelatoShipmentMethod,
 } from '../src/server/api/gelato.js'
 import { isGelatoCountryCode } from '../src/data/gelatoCountries.js'
+import {
+  isRestrictedShippingCountry,
+  isShippingCountryCode,
+} from '../src/data/shippingDestinations.js'
+import {
+  gelatoQuoteFailureMessage,
+  gelatoUnavailableMessage,
+  restrictedShippingMessage,
+} from '../src/server/api/shippingMessages.js'
 import { setChunkedMetadataValue } from '../src/server/api/stripeMetadata.js'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
@@ -199,6 +208,20 @@ async function checkoutHandler(req, res) {
       res.status(400).json({ error: 'Shipping country is not supported' })
       return
     }
+    if (!isShippingCountryCode(shippingCountry)) {
+      res.status(400).json({
+        error: 'Choose a valid shipping country.',
+        code: 'invalid_shipping_country',
+      })
+      return
+    }
+    if (isRestrictedShippingCountry(shippingCountry)) {
+      res.status(400).json({
+        error: restrictedShippingMessage(shippingCountry),
+        code: 'shipping_country_restricted',
+      })
+      return
+    }
 
     const rawStudioItems = items.filter((item) => (
       !item?.category
@@ -206,9 +229,9 @@ async function checkoutHandler(req, res) {
       || item.category === 'limited-edition-prints'
     ))
     const studioZone = studioZoneForCountry(shippingCountry)
-    if (rawStudioItems.length && !['CA', 'US'].includes(studioZone)) {
+    if (rawStudioItems.length && !studioZone) {
       res.status(400).json({
-        error: 'Studio shipping is not available for this country yet',
+        error: 'Studio shipping is not available to this country',
         code: 'studio_country_unavailable',
       })
       return
@@ -284,7 +307,7 @@ async function checkoutHandler(req, res) {
 
     if (gelatoLines.length && !isGelatoCountryCode(shippingCountry)) {
       res.status(400).json({
-        error: 'Gelato shipping is not available to this country',
+        error: gelatoUnavailableMessage(shippingCountry, studioLines.length > 0),
         code: 'gelato_country_unavailable',
       })
       return
@@ -318,26 +341,42 @@ async function checkoutHandler(req, res) {
     }
 
     if (studioLines.length) {
-      const zone = studioZoneForCountry(shippingCountry)
-      const requiredCurrency = zone === 'CA' ? 'CAD' : 'USD'
-      if (zone !== 'CA' && zone !== 'US') {
-        res.status(400).json({
-          error: 'Studio shipping rates are not configured for this destination',
-          code: 'studio_quote_required',
-        })
-        return
-      }
+      const requiredCurrency = studioZone === 'CA' ? 'CAD' : 'USD'
       if (currency !== requiredCurrency) {
         res.status(400).json({ error: `Currency must be ${requiredCurrency} for this studio destination` })
         return
       }
-      if (gelatoLines.length) {
-        res.status(400).json({
-          error: 'Mixed studio and Gelato checkout is not available until studio rates are configured',
-          code: 'mixed_fulfillment_unavailable',
-        })
-        return
-      }
+    }
+
+    const studioShippingCents = studioLines.length
+      ? studioShippingAmount(studioZone, studioLines.map((line) => ({
+        ...line,
+        category: line.catalogVariant?.category || line.category,
+        size: line.catalogVariant?.size || line.itemSize,
+      })))
+      : 0
+    if (studioLines.length && studioShippingCents == null) {
+      res.status(400).json({
+        error: 'Studio shipping rates are not configured for this destination',
+        code: 'studio_quote_required',
+      })
+      return
+    }
+
+    const studioSubtotal = studioLines.reduce(
+      (sum, line) => sum + line.unitAmount * line.quantity,
+      0
+    )
+    const useStripeStudioRate = ['CA', 'US'].includes(shippingCountry)
+    const shippingRateId = studioLines.length && useStripeStudioRate
+      ? shippingRateFor(shippingCountry, studioSubtotal)
+      : null
+    if (studioLines.length && useStripeStudioRate && !shippingRateId) {
+      res.status(400).json({
+        error: 'Studio shipping rates are placeholders and are not configured for checkout yet',
+        code: 'studio_quote_required',
+      })
+      return
     }
 
     let gelatoSubtotalCents = 0
@@ -349,24 +388,37 @@ async function checkoutHandler(req, res) {
       return
     }
     if (gelatoLines.length) {
-      const quote = await quoteGelato({
-        orderReferenceId: `quote-${randomUUID()}`,
-        customerReferenceId: 'linghux-checkout',
-        currency,
-        recipient: {
-          country: shippingCountry,
-          postCode: String(req.body?.postalCode || '').trim(),
-        },
-        products: gelatoLines.map((line) => ({
-          itemReferenceId: line.itemId,
-          productUid: line.catalogVariant.gelatoProductUid,
-          files: getGelatoPrintFiles(line.itemId),
-          quantity: line.quantity,
-        })),
-      })
+      let quote
+      try {
+        quote = await quoteGelato({
+          orderReferenceId: `quote-${randomUUID()}`,
+          customerReferenceId: 'linghux-checkout',
+          currency,
+          recipient: {
+            country: shippingCountry,
+            postCode: String(req.body?.postalCode || '').trim(),
+          },
+          products: gelatoLines.map((line) => ({
+            itemReferenceId: line.itemId,
+            productUid: line.catalogVariant.gelatoProductUid,
+            files: getGelatoPrintFiles(line.itemId),
+            quantity: line.quantity,
+          })),
+        })
+      } catch (error) {
+        console.error('[checkout] Gelato quote failed', error.statusCode || 'network-error')
+        res.status(502).json({
+          error: gelatoQuoteFailureMessage(shippingCountry, studioLines.length > 0),
+          code: 'gelato_quote_failed',
+        })
+        return
+      }
       gelatoShipmentMethod = selectGelatoShipmentMethod(quote, currency)
       if (!gelatoShipmentMethod) {
-        res.status(400).json({ error: `Gelato returned no shipping method in ${currency}` })
+        res.status(502).json({
+          error: gelatoQuoteFailureMessage(shippingCountry, studioLines.length > 0),
+          code: 'gelato_quote_failed',
+        })
         return
       }
       gelatoSubtotalCents = Math.round(gelatoShipmentMethod.price * 100)
@@ -383,33 +435,27 @@ async function checkoutHandler(req, res) {
           error: 'Gelato shipping changed since the basket quote. Review the updated price and try checkout again.',
           code: 'gelato_quote_changed',
           quote: {
-            options: [{
-              provider: 'gelato',
-              shipmentMethodUid: gelatoShipmentMethod.shipmentMethodUid,
-              label: `Gelato: ${gelatoShipmentMethod.name}`,
-              amountCents: gelatoSubtotalCents,
-              currency,
-              estimate,
-            }],
+            options: [
+              ...(studioLines.length ? [{
+                provider: 'studio',
+                label: 'Ships from Wendy’s Toronto studio',
+                amountCents: studioShippingCents,
+                currency,
+                estimate: studioZone === 'CA' || studioZone === 'US' ? '2–7 business days' : '2–4 weeks',
+              }] : []),
+              {
+                provider: 'gelato',
+                shipmentMethodUid: gelatoShipmentMethod.shipmentMethodUid,
+                label: `Gelato: ${gelatoShipmentMethod.name}`,
+                amountCents: gelatoSubtotalCents,
+                currency,
+                estimate,
+              },
+            ],
           },
         })
         return
       }
-    }
-
-    const studioSubtotal = studioLines.reduce(
-      (sum, line) => sum + line.unitAmount * line.quantity,
-      0
-    )
-    const shippingRateId = studioLines.length
-      ? shippingRateFor(shippingCountry, studioSubtotal)
-      : null
-    if (studioLines.length && !shippingRateId) {
-      res.status(400).json({
-        error: 'Studio shipping rates are placeholders and are not configured for checkout yet',
-        code: 'studio_quote_required',
-      })
-      return
     }
 
     const combinedShippingCents = gelatoSubtotalCents
@@ -455,6 +501,10 @@ async function checkoutHandler(req, res) {
       metadata.gelato_shipping_cents = String(gelatoSubtotalCents)
       metadata.gelato_shipment_method_uid = gelatoShipmentMethod.shipmentMethodUid
     }
+    if (studioLines.length && !useStripeStudioRate) {
+      metadata.studio_shipping_cents = String(studioShippingCents)
+      metadata.studio_shipping_line_item = '1'
+    }
     if (gelatoLines.length) {
       setChunkedMetadataValue(metadata, 'gelato_items', JSON.stringify(
         gelatoLines.map((line) => [
@@ -478,6 +528,19 @@ async function checkoutHandler(req, res) {
     addReadableItemMetadata(metadata, lineItems)
 
     const checkoutLineItems = lineItems.map((line) => checkoutLineItemFor(line, shippingCountry))
+    if (studioLines.length && !useStripeStudioRate) {
+      checkoutLineItems.push({
+        price_data: {
+          currency: currency.toLowerCase(),
+          unit_amount: studioShippingCents,
+          product_data: {
+            name: 'Studio shipping',
+            metadata: { linghux_shipping: 'studio' },
+          },
+        },
+        quantity: 1,
+      })
+    }
     if (gelatoLines.length) {
       checkoutLineItems.push({
         price_data: {

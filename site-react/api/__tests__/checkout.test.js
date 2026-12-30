@@ -191,11 +191,11 @@ describe('Checkout API Handler', () => {
       expect(res.status).toHaveBeenCalledWith(400)
     })
 
-    it('should reject unsupported shipping countries', async () => {
+    it('should reject country codes that are not ISO shipping destinations', async () => {
       req.body = {
         lineItems: [{ id: 'item_1', quantity: 1 }],
         currency: 'USD',
-        shippingCountry: 'FR',
+        shippingCountry: 'ZZ',
       }
 
       await handler(req, res)
@@ -203,9 +203,27 @@ describe('Checkout API Handler', () => {
       expect(res.status).toHaveBeenCalledWith(400)
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
-          error: 'Studio shipping is not available for this country yet',
+          error: 'Choose a valid shipping country.',
         })
       )
+      expect(fetchPricesByItemIdsAndCurrency).not.toHaveBeenCalled()
+      expect(mockStripeInstance.checkout.sessions.create).not.toHaveBeenCalled()
+    })
+
+    it('rejects a restricted shipping destination before pricing the order', async () => {
+      req.body = {
+        lineItems: [{ id: 'item_1', quantity: 1 }],
+        currency: 'USD',
+        shippingCountry: 'BH',
+      }
+
+      await handler(req, res)
+
+      expect(res.status).toHaveBeenCalledWith(400)
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+        code: 'shipping_country_restricted',
+        error: expect.stringContaining('We cannot ship to Bahrain'),
+      }))
       expect(fetchPricesByItemIdsAndCurrency).not.toHaveBeenCalled()
       expect(mockStripeInstance.checkout.sessions.create).not.toHaveBeenCalled()
     })
@@ -438,6 +456,58 @@ describe('Checkout API Handler', () => {
         code: 'gelato_quote_changed',
         quote: {
           options: [expect.objectContaining({ amountCents: 500 })],
+        },
+      }))
+      expect(mockStripeInstance.checkout.sessions.create).not.toHaveBeenCalled()
+    })
+
+    it('keeps studio shipping in an updated quote for mixed carts', async () => {
+      req.body = {
+        lineItems: [
+          {
+            id: 'item_1',
+            itemId: 'sidney',
+            category: 'originals',
+            size: '7x9',
+            quantity: 1,
+          },
+          {
+            id: 'open-edition-prints:8x10',
+            itemId: 'dreamLake:open-edition-prints:8x10',
+            category: 'open-edition-prints',
+            quantity: 1,
+          },
+        ],
+        currency: 'USD',
+        shippingCountry: 'US',
+        postalCode: '80302',
+        shippingAddress: {
+          name: 'Checkout Recipient',
+          line1: '123 Shipping Street',
+          city: 'Boulder',
+          state: 'CO',
+          postalCode: '80302',
+          country: 'US',
+        },
+        gelatoQuote: { shipmentMethodUid: 'standard', amountCents: 400 },
+      }
+      fetchPricesByItemIds.mockResolvedValueOnce(new Map([
+        ['item_1', { product: createMockProduct('prod_1'), price: createMockPrice('price_1', 'prod_1') }],
+        ['open-edition-prints:8x10', {
+          product: createMockProduct('prod_print_1'),
+          price: createMockPrice('price_print_1', 'prod_print_1'),
+        }],
+      ]))
+
+      await handler(req, res)
+
+      expect(res.status).toHaveBeenCalledWith(409)
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+        quote: {
+          options: [
+            expect.objectContaining({ provider: 'studio', amountCents: 3000 }),
+            expect.objectContaining({ provider: 'gelato', amountCents: 500 }),
+          ],
         },
       }))
       expect(mockStripeInstance.checkout.sessions.create).not.toHaveBeenCalled()
@@ -748,6 +818,48 @@ describe('Checkout API Handler', () => {
           shipping_rate_id: 'shr_test_us_free',
         })
       )
+    })
+
+    it('charges the rest-of-world studio shipping rate as a checkout line item', async () => {
+      req.body = {
+        lineItems: [{
+          id: 'item_1',
+          itemId: 'sidney',
+          category: 'originals',
+          size: '7x9',
+          quantity: 1,
+        }],
+        currency: 'USD',
+        shippingCountry: 'MH',
+      }
+      fetchPricesByItemIds.mockResolvedValueOnce(
+        new Map([[
+          'item_1',
+          { product: createMockProduct('prod_1'), price: createMockPrice('price_1', 'prod_1') },
+        ]])
+      )
+      reserveInventory.mockResolvedValueOnce([])
+
+      await handler(req, res)
+
+      const call = mockStripeInstance.checkout.sessions.create.mock.calls[0][0]
+      expect(call.line_items).toContainEqual({
+        price_data: {
+          currency: 'usd',
+          unit_amount: 7500,
+          product_data: {
+            name: 'Studio shipping',
+            metadata: { linghux_shipping: 'studio' },
+          },
+        },
+        quantity: 1,
+      })
+      expect(call.shipping_address_collection.allowed_countries).toEqual(['MH'])
+      expect(call.shipping_options).toBeUndefined()
+      expect(call.metadata).toEqual(expect.objectContaining({
+        studio_shipping_cents: '7500',
+        studio_shipping_line_item: '1',
+      }))
     })
   })
 

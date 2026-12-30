@@ -7,7 +7,11 @@ import PriceText from '../components/PriceText'
 import Seo from '../components/Seo'
 import { formatCurrency, PRICE_LABELS } from '../utils/stripePrices'
 import { getEditionLabel, isLimitedEdition, isOpenEdition, isOriginal } from '../utils/artwork'
-import { GELATO_COUNTRIES } from '../data/gelatoCountries'
+import { isGelatoCountryCode } from '../data/gelatoCountries'
+import {
+  isRestrictedShippingCountry,
+  SHIPPING_COUNTRIES,
+} from '../data/shippingDestinations'
 import {
   clearPendingCheckoutSession,
   readPendingCheckoutSession,
@@ -29,6 +33,9 @@ export default function Cart() {
   const hasOnlyGelatoItems = items.length > 0 && items.every((item) => isOpenEdition(item))
   const hasGelatoItems = items.some((item) => isOpenEdition(item))
   const [shippingCountry, setShippingCountry] = useState(() => (currency === 'CAD' ? 'CA' : 'US'))
+  const canShipGelatoToCountry = isGelatoCountryCode(shippingCountry)
+    && !isRestrictedShippingCountry(shippingCountry)
+  const needsGelatoAddress = hasGelatoItems && canShipGelatoToCountry
   const [postalCode, setPostalCode] = useState('')
   const [shippingAddress, setShippingAddress] = useState({
     name: '',
@@ -58,7 +65,9 @@ export default function Cart() {
 
   useEffect(() => {
     if (!items.length || !shippingCountry) return undefined
-    if (items.some((item) => isOpenEdition(item)) && !postalCode.trim()) {
+    const gelatoNeedsPostalCode = needsGelatoAddress
+      && !postalCode.trim()
+    if (gelatoNeedsPostalCode) {
       setShippingQuote(null)
       setShippingQuoteLoading(false)
       return undefined
@@ -141,6 +150,24 @@ export default function Cart() {
     if (!match) return 'USD'
     return priceForItem(match)?.currency || 'USD'
   }, [items, priceForItem])
+  const shippingCurrency = shippingQuote?.options?.[0]?.currency || cartCurrency
+  const shippingTotalCents = useMemo(() => {
+    if (!shippingQuote?.options?.length) return null
+    const pricedOptions = shippingQuote.options.filter((option) => (
+      option.amountCents != null && option.currency === shippingCurrency
+    ))
+    if (pricedOptions.length !== shippingQuote.options.length) return null
+    return pricedOptions.reduce((sum, option) => sum + option.amountCents, 0)
+  }, [shippingQuote, shippingCurrency])
+  const usStudioTariffCents = useMemo(() => {
+    if (shippingCountry !== 'US') return 0
+    return items.reduce((sum, item) => {
+      if (!isOriginal(item) && !isLimitedEdition(item)) return sum
+      const price = priceForItem(item)
+      if (!price || typeof price.unit_amount !== 'number') return sum
+      return sum + Math.round(price.unit_amount * item.quantity * 0.5)
+    }, 0)
+  }, [items, shippingCountry, priceForItem])
   const hasMissingPrice = useMemo(() => {
     return items.some(
       (item) =>
@@ -177,8 +204,14 @@ export default function Cart() {
     return item.quantity < availability.available
   }
 
-  const resolveCheckoutErrorMessage = (message) => {
+  const resolveCheckoutErrorMessage = (message, code) => {
     if (!message || typeof message !== 'string') return 'Unable to start checkout. Please refresh and try again.'
+    if ([
+      'shipping_country_restricted',
+      'gelato_country_unavailable',
+      'gelato_quote_failed',
+      'invalid_shipping_country',
+    ].includes(code)) return message
     if (/Insufficient inventory/i.test(message)) {
       return 'Some items are no longer available. Please refresh the page and remove unavailable items from your cart before checking out.'
     }
@@ -202,7 +235,7 @@ export default function Cart() {
     setIsCheckingOut(true)
 
     try {
-      if (hasGelatoItems && (
+      if (needsGelatoAddress && (
         !shippingAddress.name.trim()
         || !shippingAddress.line1.trim()
         || !shippingAddress.city.trim()
@@ -250,7 +283,10 @@ export default function Cart() {
         if (payload?.code === 'gelato_quote_changed' && payload.quote) {
           setShippingQuote(payload.quote)
         }
-        throw new Error(resolveCheckoutErrorMessage(payload?.error || 'Unable to start checkout'))
+        throw new Error(resolveCheckoutErrorMessage(
+          payload?.error || 'Unable to start checkout',
+          payload?.code
+        ))
       }
 
       const data = await res.json()
@@ -350,13 +386,21 @@ export default function Cart() {
               <div className="cart-notice">
                 Items in your basket are not reserved. Complete checkout to secure your artwork.
               </div>
-              <div className="cart-summary-row">
-                <span>Subtotal</span>
-                <strong>
-                  {pricesLoading
-                    ? 'Loading…'
-                    : (hasMissingPrice ? PRICE_LABELS.unavailable : formatCurrency(subtotal, cartCurrency))}
-                </strong>
+              <div className="cart-summary-prices">
+                <div className="cart-summary-row">
+                  <span>Subtotal</span>
+                  <strong>
+                    {pricesLoading
+                      ? 'Loading…'
+                      : (hasMissingPrice ? PRICE_LABELS.unavailable : formatCurrency(subtotal, cartCurrency))}
+                  </strong>
+                </div>
+                {usStudioTariffCents > 0 && (
+                  <div className="cart-summary-row">
+                    <span>US tariff contribution</span>
+                    <strong>{formatCurrency(usStudioTariffCents, cartCurrency)}</strong>
+                  </div>
+                )}
               </div>
               <section className="cart-destination" aria-label="Shipping destination">
                 <div className="cart-destination-fields">
@@ -370,12 +414,14 @@ export default function Cart() {
                         setCurrency(country === 'CA' ? 'CAD' : 'USD')
                       }}
                     >
-                      {GELATO_COUNTRIES.map(({ code, name }) => (
-                        <option value={code} key={code}>{name}</option>
+                      {SHIPPING_COUNTRIES.map(({ code, name }) => (
+                        <option value={code} key={code}>
+                          {name}{isRestrictedShippingCountry(code) ? ' (unavailable)' : ''}
+                        </option>
                       ))}
                     </select>
                   </label>
-                  {hasGelatoItems && (
+                  {needsGelatoAddress && (
                     <label className="cart-shipping-country">
                       <span>Postal code</span>
                       <input
@@ -388,10 +434,10 @@ export default function Cart() {
                     </label>
                   )}
                 </div>
-                {hasGelatoItems && !postalCode.trim() && (
+                {needsGelatoAddress && !postalCode.trim() && (
                   <p className="cart-shipping-hint">Enter your postal code to see the Gelato shipping quote.</p>
                 )}
-                {hasGelatoItems && (
+                {needsGelatoAddress && (
                   <div className="cart-delivery-details">
                     <h4>Delivery details</h4>
                     <p>Required to prepare your Gelato shipment.</p>
@@ -453,22 +499,32 @@ export default function Cart() {
               {shippingQuoteLoading && <p className="cart-notice">Calculating shipping…</p>}
               {shippingQuote?.error && <p className="cart-error">{shippingQuote.error}</p>}
               {shippingQuote?.options?.length > 0 && (
-                <div className="cart-notice">
+                <section className="cart-shipping-quote" aria-label="Shipping rates">
+                  <h4>Shipping</h4>
                   {shippingQuote.options.map((option) => (
-                    <div key={option.provider}>
-                      <strong>{option.label}</strong>
-                      <div>
-                        {option.amountCents == null
-                          ? 'Quote required'
-                          : formatCurrency(option.amountCents, option.currency)}
-                        {' · '}{option.estimate}
+                    <div className="cart-shipping-option" key={option.provider}>
+                      <div className="cart-shipping-option-header">
+                        <strong>{option.label}</strong>
+                        {shippingQuote.options.length > 1 && (
+                          <strong>
+                            {option.amountCents == null
+                              ? 'Quote required'
+                              : formatCurrency(option.amountCents, option.currency)}
+                          </strong>
+                        )}
                       </div>
+                      <span>{option.estimate}</span>
                     </div>
                   ))}
-                  {shippingQuote.options.length > 1 && (
-                    <div>Your order will arrive in 2 packages.</div>
-                  )}
-                </div>
+                  <div className="cart-shipping-total">
+                    <span>Total shipping</span>
+                    <strong>
+                      {shippingTotalCents == null
+                        ? 'Quote required'
+                        : formatCurrency(shippingTotalCents, shippingCurrency)}
+                    </strong>
+                  </div>
+                </section>
               )}
               <div className="cart-summary-actions">
                 <button
@@ -479,7 +535,7 @@ export default function Cart() {
                     isCheckingOut
                     || items.some((it) => isItemUnavailable(it))
                     || shippingQuoteLoading
-                    || (hasGelatoItems && (
+                    || (needsGelatoAddress && (
                       !shippingAddress.name.trim()
                       || !shippingAddress.line1.trim()
                       || !shippingAddress.city.trim()

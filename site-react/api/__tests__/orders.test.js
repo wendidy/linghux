@@ -166,6 +166,40 @@ describe('Orders', () => {
       expect(order.amountSubtotal).toBe(9000)
     })
 
+    it('excludes inline studio shipping from the recorded items and subtotal', async () => {
+      const session = createMockSession({
+        amount_subtotal: 16500,
+        metadata: {
+          studio_shipping_line_item: '1',
+          studio_shipping_cents: '7500',
+        },
+      })
+      const lineItems = createMockLineItems()
+      lineItems.data.push({
+        id: 'li_studio_shipping',
+        description: 'Studio shipping',
+        quantity: 1,
+        amount_subtotal: 7500,
+        amount_total: 7500,
+        currency: 'USD',
+        price: {
+          id: 'price_studio_shipping',
+          unit_amount: 7500,
+          currency: 'USD',
+          product: {
+            id: 'prod_studio_shipping',
+            name: 'Studio shipping',
+            metadata: { linghux_shipping: 'studio' },
+          },
+        },
+      })
+
+      const order = await upsertCompletedOrder(session, lineItems)
+
+      expect(order.items).toHaveLength(1)
+      expect(order.amountSubtotal).toBe(9000)
+    })
+
     it('should handle missing address fields', async () => {
       const session = createMockSession({
         shipping_details: {

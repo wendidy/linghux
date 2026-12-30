@@ -26,7 +26,7 @@ export default function Header(){
 
   return (
     <div className="site-header-stack">
-      <div className="site-announcement">Worldwide shipping — options and delivery estimates shown at checkout. <Link to="/shipping">more info</Link></div>
+      <div className="site-announcement">Worldwide shipping. <Link to="/shipping">more info</Link></div>
       <header id="header">
         <h1>
           <Link to="/" className="brand-link">

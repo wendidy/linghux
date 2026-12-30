@@ -1,5 +1,5 @@
 # linghux Website Setup
-
+<!-- todo: show "item has been added to cart mesage" -->
 ## Domain
 
 * Domain: `linghux.com` (Namecheap)
@@ -169,7 +169,7 @@ dreamLake/dreamLake-2x3.jpg  # 24x36
 
 Use the same naming convention for other artwork IDs (for example, `petitPalais/petitPalais-4x5.jpg`). Other supported sizes use `-5r.jpg` for 5x7, `-3x4.jpg` for 12x16, and `-2x3.jpg` for 12x18. Each artwork only offers sizes listed for it in `src/data/portfolio.js`. Never make this Blob public. `/api/gelato-artwork` serves a private file only through a signed, expiring URL generated server-side for Gelato.
 
-To test Dream Lake safely, connect the private Blob store to the Vercel project, configure `GELATO_API_KEY` and `GELATO_FILE_URL_SECRET` in Preview, use Stripe test-mode products/prices, keep `GELATO_ORDER_TYPE=draft`, and complete a test checkout. Confirm the shipping quote and review the resulting draft in Gelato before considering production activation. Studio shipping amounts remain unset placeholders until rates are chosen.
+To test Dream Lake safely, connect the private Blob store to the Vercel project, configure `GELATO_API_KEY` and `GELATO_FILE_URL_SECRET` in Preview, use Stripe test-mode products/prices, keep `GELATO_ORDER_TYPE=draft`, and complete a test checkout. Confirm the shipping quote and review the resulting draft in Gelato before considering production activation. Studio regional shipping rates are defined in `src/server/api/shippingRates.js`.
 
 For Gelato baskets, the cart collects the country, postal code, and only the recipient/address details needed for fulfillment. It offers the supported Gelato destinations for this 200gsm product. Stripe Checkout does not collect a second shipping address, so the address used for the Gelato quote remains the fulfillment address and the quoted amount is charged as the final shipping price. The server verifies that the address country and postal code match the quote destination before creating checkout.
 
@@ -177,12 +177,13 @@ For Gelato baskets, the cart collects the country, postal code, and only the rec
 
 * Checkout and shipping quotes accept at most **20 line items**. Repeated variants count as separate lines. Quantity defaults to 1; if provided, it must be an integer from **1 to 10**. Long order metadata is split across keys to stay within Stripe's 500-character-per-value and 50-key limits.
 * Only **USD** and **CAD** are supported. Each item must resolve to an active Stripe price in the selected currency.
-* A checkout cannot mix **Gelato** prints with **studio-fulfilled** items.
+* A checkout can combine **Gelato** prints with **studio-fulfilled** items. The cart shows separate shipping options and a combined shipping total.
 * Gelato checkout requires a supported destination from `src/data/gelatoCountries.js`, a postal code, and a complete cart shipping address (recipient name, street, city, country, and postal code; state/province is also required for the US and Canada). The country and postal code must match the shipping quote.
 * Gelato shipping is re-quoted on the server at checkout. If the shipment method or amount changed since the cart quote, checkout returns an updated quote and the customer must review it and retry.
 * Stripe Checkout requires a billing address and collects a phone number. For non-Gelato orders it collects a shipping address limited to the selected country; Gelato uses the address entered in the cart instead. Stripe checks required fields and basic address formats, but does not guarantee that an address is deliverable. Pre-payment deliverability checks require collecting the address in the app and integrating an address-validation service.
-* Studio checkout is currently limited to the **US (USD)** and **Canada (CAD)**. Studio shipping amounts and per-item add-ons in `src/server/api/shippingRates.js` are unset, so the cart currently reports that a quote is required and disables checkout. To enable it, configure those rates and the corresponding Stripe rate IDs (`STUDIO_US_PAID_SHIPPING_RATE_ID` / `STUDIO_CA_PAID_SHIPPING_RATE_ID`; free-rate IDs and thresholds are optional).
-* US checkout adds a **50% surcharge** to non-exempt product categories. Open-edition prints and Mail Club products are exempt.
+* Studio shipping is available to ISO countries except Belarus, Cuba, Iran, North Korea, Russia, Sudan, Syria, Bahrain, Haiti, Iraq, Israel, Kuwait, Lebanon, Libya, Somalia, the United Arab Emirates, and Yemen. Regional estimates are in `src/server/api/shippingRates.js`; US and Canadian checkout also need Stripe paid shipping rate IDs (`STUDIO_US_PAID_SHIPPING_RATE_ID` / `STUDIO_CA_PAID_SHIPPING_RATE_ID`; free-rate IDs and thresholds are optional). Other regions are charged as a studio-shipping line item.
+* Gelato open-edition prints are limited to `src/data/gelatoCountries.js`. Mixed carts explain when studio items can ship but Gelato prints cannot. Shipping questions can be sent to `linghuxiaolhx@gmail.com`.
+* US checkout automatically adds a **50% tariff contribution** to original paintings and limited edition prints. Open-edition prints and Mail Club products are exempt.
 * Inventory-capped items are reserved during checkout. Checkout sessions expire after **31 minutes by default**. `RESERVATION_TTL_MINUTES` can be increased but not set below 31 minutes; Stripe's Checkout session expiry bounds also apply.
 * Promotion-code entry and automatic tax are not currently enabled in the Stripe Checkout Session.
 * In-process rate limits allow up to 20 checkout requests per IP per minute and 60 shipping-quote requests per IP per minute.
@@ -287,3 +288,7 @@ For a local end-to-end test:
 6. Use Stripe's test card `4242 4242 4242 4242`, any future expiry date, and any CVC. Confirm the payment appears only under Stripe Test mode.
 
 For Gelato, the configured `GELATO_API_KEY` calls the Gelato API and `GELATO_ORDER_TYPE=draft` requests a draft order; it is not a Stripe test-mode setting. Check that the key belongs to the intended Gelato account and confirm the draft in that account. The private Blob file endpoint also needs a public HTTPS base URL reachable by Gelato; `localhost` is not reachable by Gelato, so use a Preview deployment for the complete quote/file-download test.
+
+### Special orders
+
+replace "Add to basket" with "Inquire to purchase," which uses your contact form. You then reply with the exact shipping and insurance quote, and send a Stripe payment link for the total. That also suits the personal tone of your brand ("Tell me a little about it"), and it's the process you already used when you offered White Peonies by email before it went live.

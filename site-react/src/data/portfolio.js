@@ -272,18 +272,6 @@ const limitedEditionPrints = [
 
 const openEditionPrints = [
   {
-    id: 'bourtonOnTheWater',
-    category: 'open-edition-prints',
-    title: 'Bourton-on-the-Water',
-    size: ['5x7','8x10', '12x16'],
-    medium: 'Watercolor and pencil on paper',
-    date: '2024-05-31',
-    location: 'Bourton-on-the-Water, England',
-    image: '/images/bourtonOnTheWater/bourtonOnTheWater.jpg',
-    images: gallery('bourtonOnTheWater', ['bourtonOnTheWater.jpg']),
-    description: 'It was a peaceful, sunny day during my graduation trip to England, the Coltwolds looked like a dream from centuries ago. Some sheeps were grazing on the farm, and some were laying down in a circle underneath the giant trees avoiding the sun. My friend and I parted ways to wander separately. I chose a bench beside the river and captured the history of this old town, listening to the water flowing. My most cherished encounter: a father urging his daughter for five whole minutes to watch me paint, while she remained entirely unmoved and longed to be anywhere else.'
-  },
-  {
     id: 'chateauDeVersailles',
     category: 'open-edition-prints',
     title: 'Château De Versailles',
@@ -294,6 +282,95 @@ const openEditionPrints = [
     image: '/images/chateauDeVersailles/chateauDeVersailles.jpg',
     images: gallery('chateauDeVersailles', ['chateauDeVersailles.jpg']),
     description: 'The day was warm and filled with light. In front of the palace, families had spread themselves across the lawns with their picnics, and ducks claimed the Grand Canal as their own lunch spot. A little girl was very curious about the painting, but was too shy to ask — until her mother approached politely. Neither of us spoke the other\'s language, yet we shared a moment of warmth and kindness through the canvas between us.'
+  },
+    {
+    id: 'dreamLake',
+    category: 'open-edition-prints',
+    title: 'Dream Lake',
+    size: ['8x10', '16x20','24x36'],
+    date: '2024-09-08',
+    location: 'Rocky Mountain National Park, Colorado, USA',
+    image: '/images/dreamLake/dreamLake.jpg',
+    images: gallery('dreamLake', ['dreamLake.jpg', 'dreamLake-mock.jpeg']),
+    description: 'It was the first time I set foot in Rocky Mountain National Park — a place that would later become my refuge for two years. Sitting beside the lake, I watched clouds veil the sun and bring down the snowflakes of September, accompanied by a group of chipmunks awaiting their familiar feast. It felt like slipping into a dream just like its name.'
+  },
+  {
+    id: 'eldoradoCanyon',
+    category: 'open-edition-prints',
+    title: 'Eldorado Canyon',
+    size: ['8x10', '16x20','24x36'],
+    date: '2024-09-08',
+    location: 'Eldorado Canyon, Colorado, USA',
+    image: '/images/eldoradoCanyon/eldoradoCanyon.jpg',
+    images: gallery('eldoradoCanyon', ['eldoradoCanyon.jpg', 'eldoradoCanyon-mock.jpeg']),
+    description: ''
+  },
+    {
+    id: 'pacificBeach',
+    category: 'open-edition-prints',
+    title: 'Pacific Beach',
+    size: ['8x10', '16x20', '24x36'],
+    date: '2025-05-26',
+    location: 'San Diego, California, USA',
+    image: '/images/pacificBeach/pacificBeach.jpg',
+    images: gallery('pacificBeach', ['pacificBeach.jpg', 'pacificBeach-mock.jpeg', 'pacificBeach1-mock.jpeg']),
+    description: 'My friends insisted I experience La Jolla and Pacific Beach — a proper initiation into San Diego\'s coastal world. We settled on the sand together, and I sat on the edge of a beach towel, very aware of being the third wheel. Still, the deck floated out there amid the turqoise water and the cloudless sky — and I was, quietly, impossibly glad to be there.'
+  },
+  {
+    id: 'peleeIsland',
+    category: 'open-edition-prints',
+    title: 'Pelee Island',
+    size: ['5x7','8x10','16x20','24x36'],
+    date: '2024-05-19',
+    location: 'Pelee Island, Ontario, Canada',
+    image: '/images/peleeIsland/peleeIsland.jpg',
+    images: gallery('peleeIsland', ['peleeIsland.jpg', 'peleeIsland-mock.jpeg']),
+    description: 'Have you ever watched a snake move through water with that fluid, impossible velocity? Sitting on the dock, I was startled at first by the little creatures swimming past. But they were entirely indifferent to me, absorbed in their own busy lives. I was quite comfortable being the invisible observer of the fish, herons, snakes, muskrats, and the lighthouse dissolving in the distance. Silence, when you let it, becomes the most profound form of connection with the world.'
+  },
+    {
+    id: 'theLaughingGoat',
+    category: 'open-edition-prints',
+    title: 'The Laughing Goat',
+    size: ['8x10', '16x20', '24x36'],
+    date: '2024-08',
+    location: 'Boulder, Colorado, USA',
+    image: '/images/theLaughingGoat/theLaughingGoat.jpg',
+    images: gallery('theLaughingGoat', ['theLaughingGoat.jpg', 'theLaughingGoat-mock.jpeg']),
+    description: 'I wandered into a busy café in the heart of downtown Boulder and immediately fell in love with its warm wooden interiors and earthy tones. I settled into a corner seat, where I could take in the entire café at once. A man beside me spent the morning in meetings, becoming an unexpected companion to my painting session.'
+  },
+  {
+    id: 'universityOfDenver',
+    category: 'open-edition-prints',
+    title: 'University of Denver',
+    size: ['8x10', '16x20', '24x36'],
+    date: '2024-11-15',
+    location: 'Denver, Colorado, USA',
+    image: '/images/universityOfDenver/universityOfDenver.jpg',
+    images: gallery('universityOfDenver', ['universityOfDenver.jpg', 'universityOfDenver-mock.jpeg']),
+    description: 'My friend and I arrived early to Denver to slip ahead of the traffic before the concert. The University of Denver surprised me — intimate in scale, with white and red lounge chairs scattered across the grounds like punctuation among the trees. The accent colours caught the afternoon light with quiet confidence. I found shelter beneath a full-leafed canopy and let one red chair become the whole story.'
+  },
+  {
+    id: 'waldenPonds',
+    category: 'open-edition-prints',
+    title: 'Walden Ponds',
+    size: ['8x10', '16x20', '24x36'],
+    date: '2024-09-28',
+    location: 'Boulder, Colorado, USA',
+    image: '/images/waldenPonds/waldenPonds.jpg',
+    images: gallery('waldenPonds', ['waldenPonds.jpg', 'waldenPonds-mock.jpeg']),
+    description: 'Walden Ponds Wildlife Habitat unfolds as a series of quiet pools scattered across Boulder\'s edge. A family of geese claimed the first; more had settled in the second, unhurried and entirely unbothered by my arrival. For once, there was a bench — positioned as though someone had known exactly where to place it for the best views. The sunlight had chosen one patch of water and was doing something extraordinary with it.'
+  },
+    {
+    id: 'bourtonOnTheWater',
+    category: 'open-edition-prints',
+    title: 'Bourton-on-the-Water',
+    size: ['5x7','8x10', '12x16'],
+    medium: 'Watercolor and pencil on paper',
+    date: '2024-05-31',
+    location: 'Bourton-on-the-Water, England',
+    image: '/images/bourtonOnTheWater/bourtonOnTheWater.jpg',
+    images: gallery('bourtonOnTheWater', ['bourtonOnTheWater.jpg']),
+    description: 'It was a peaceful, sunny day during my graduation trip to England, the Coltwolds looked like a dream from centuries ago. Some sheeps were grazing on the farm, and some were laying down in a circle underneath the giant trees avoiding the sun. My friend and I parted ways to wander separately. I chose a bench beside the river and captured the history of this old town, listening to the water flowing. My most cherished encounter: a father urging his daughter for five whole minutes to watch me paint, while she remained entirely unmoved and longed to be anywhere else.'
   },
   {
     id: 'columbiaLake',
@@ -340,28 +417,6 @@ const openEditionPrints = [
     location: 'Boulder, Colorado, USA',
     image: '/images/departureFerry/departureFerry.jpg',
     images: gallery('departureFerry', ['departureFerry.jpg']),
-    description: ''
-  },
-  {
-    id: 'dreamLake',
-    category: 'open-edition-prints',
-    title: 'Dream Lake',
-    size: ['8x10', '16x20','24x36'],
-    date: '2024-09-08',
-    location: 'Rocky Mountain National Park, Colorado, USA',
-    image: '/images/dreamLake/dreamLake.jpg',
-    images: gallery('dreamLake', ['dreamLake.jpg', 'dreamLake-mock.jpeg']),
-    description: 'It was the first time I set foot in Rocky Mountain National Park — a place that would later become my refuge for two years. Sitting beside the lake, I watched clouds veil the sun and bring down the snowflakes of September, accompanied by a group of chipmunks awaiting their familiar feast. It felt like slipping into a dream just like its name.'
-  },
-  {
-    id: 'eldoradoCanyon',
-    category: 'open-edition-prints',
-    title: 'Eldorado Canyon',
-    size: ['8x10', '16x20','24x36'],
-    date: '2024-09-08',
-    location: 'Eldorado Canyon, Colorado, USA',
-    image: '/images/eldoradoCanyon/eldoradoCanyon.jpg',
-    images: gallery('eldoradoCanyon', ['eldoradoCanyon.jpg', 'eldoradoCanyon-mock.jpeg']),
     description: ''
   },
   // {
@@ -455,28 +510,6 @@ const openEditionPrints = [
     images: gallery('oxenPond', ['oxenPond.jpg', 'oxenPond-mock.jpeg']),
     description: 'The sun was beaming down on the pond, and I must have stilled myself enough to watch a group of ducks edge toward the shore and gather near my feet, unbothered. Some dove beneath the surface to graze on algae; others simply rested. I captured one of them with their head submerged and their butt skyward, it was such an adorable scene to watch.'
   },
-  {
-    id: 'pacificBeach',
-    category: 'open-edition-prints',
-    title: 'Pacific Beach',
-    size: ['8x10', '16x20', '24x36'],
-    date: '2025-05-26',
-    location: 'San Diego, California, USA',
-    image: '/images/pacificBeach/pacificBeach.jpg',
-    images: gallery('pacificBeach', ['pacificBeach.jpg', 'pacificBeach-mock.jpeg', 'pacificBeach1-mock.jpeg']),
-    description: 'My friends insisted I experience La Jolla and Pacific Beach — a proper initiation into San Diego\'s coastal world. We settled on the sand together, and I sat on the edge of a beach towel, very aware of being the third wheel. Still, the deck floated out there amid the turqoise water and the cloudless sky — and I was, quietly, impossibly glad to be there.'
-  },
-  {
-    id: 'peleeIsland',
-    category: 'open-edition-prints',
-    title: 'Pelee Island',
-    size: ['5x7','8x10','16x20','24x36'],
-    date: '2024-05-19',
-    location: 'Pelee Island, Ontario, Canada',
-    image: '/images/peleeIsland/peleeIsland.jpg',
-    images: gallery('peleeIsland', ['peleeIsland.jpg', 'peleeIsland-mock.jpeg']),
-    description: 'Have you ever watched a snake move through water with that fluid, impossible velocity? Sitting on the dock, I was startled at first by the little creatures swimming past. But they were entirely indifferent to me, absorbed in their own busy lives. I was quite comfortable being the invisible observer of the fish, herons, snakes, muskrats, and the lighthouse dissolving in the distance. Silence, when you let it, becomes the most profound form of connection with the world.'
-  },
     // description: 'During my studies in college, we didn\'t have a lot free time to do anything other than studying. Friends enjoyed each other\'s company in the cafetria and classrooms - whispering unrelated subjects that annoyed the other classmates a bit too much. We decided to do a picnic for once and went to the river bank by Columbia Lake. It was a nice get away from the busy campus life, and really enjoyed the nature as we should be.'
   {
     id: 'petitPalais',
@@ -521,39 +554,6 @@ const openEditionPrints = [
     image: '/images/signalHill/signalHill.jpg',
     images: gallery('signalHill', ['signalHill.jpg', 'signalHill-mock.jpeg']),
     description: 'Life, work, and relationships were slowly wearing me down — so I made the decision to take my first solo trip to the east coast of Canada. Solitude is terrifying, yet it offers something irreplaceable: the unhurried introspective moments to get to know yourself better. I climbed the road\'s edge to visit the old landmark of St John\'s - Signal Hill. I sat in the endless sweep of grass, watching ships pass in and out of the harbour, humpbacks float up and down the ocean — just like what the landmark has done for over 350 years.'
-  },
-  {
-    id: 'theLaughingGoat',
-    category: 'open-edition-prints',
-    title: 'The Laughing Goat',
-    size: ['8x10', '16x20', '24x36'],
-    date: '2024-08',
-    location: 'Boulder, Colorado, USA',
-    image: '/images/theLaughingGoat/theLaughingGoat.jpg',
-    images: gallery('theLaughingGoat', ['theLaughingGoat.jpg', 'theLaughingGoat-mock.jpeg']),
-    description: 'I wandered into a busy café in the heart of downtown Boulder and immediately fell in love with its warm wooden interiors and earthy tones. I settled into a corner seat, where I could take in the entire café at once. A man beside me spent the morning in meetings, becoming an unexpected companion to my painting session.'
-  },
-  {
-    id: 'universityOfDenver',
-    category: 'open-edition-prints',
-    title: 'University of Denver',
-    size: ['8x10', '16x20', '24x36'],
-    date: '2024-11-15',
-    location: 'Denver, Colorado, USA',
-    image: '/images/universityOfDenver/universityOfDenver.jpg',
-    images: gallery('universityOfDenver', ['universityOfDenver.jpg', 'universityOfDenver-mock.jpeg']),
-    description: 'My friend and I arrived early to Denver to slip ahead of the traffic before the concert. The University of Denver surprised me — intimate in scale, with white and red lounge chairs scattered across the grounds like punctuation among the trees. The accent colours caught the afternoon light with quiet confidence. I found shelter beneath a full-leafed canopy and let one red chair become the whole story.'
-  },
-  {
-    id: 'waldenPonds',
-    category: 'open-edition-prints',
-    title: 'Walden Ponds',
-    size: ['8x10', '16x20', '24x36'],
-    date: '2024-09-28',
-    location: 'Boulder, Colorado, USA',
-    image: '/images/waldenPonds/waldenPonds.jpg',
-    images: gallery('waldenPonds', ['waldenPonds.jpg', 'waldenPonds-mock.jpeg']),
-    description: 'Walden Ponds Wildlife Habitat unfolds as a series of quiet pools scattered across Boulder\'s edge. A family of geese claimed the first; more had settled in the second, unhurried and entirely unbothered by my arrival. For once, there was a bench — positioned as though someone had known exactly where to place it for the best views. The sunlight had chosen one patch of water and was doing something extraordinary with it.'
   },
    {
     id: 'standleyLake',
