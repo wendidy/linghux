@@ -3,7 +3,7 @@ import { buildBreadcrumbJsonLd, SITE_NAME, SITE_URL } from '../utils/seo'
 
 export default function MailClub() {
   const pageTitle = `Mail Club | ${SITE_NAME}`
-  const pageDescription = 'Receive a monthly letter, postcard, handmade bookmark, and occasional surprises from Wendy Zhang’s studio through the linghux Mail Club.'
+  const pageDescription = 'Receive a monthly letter, postcard, handmade bookmark, and occasional surprises from Wendy Zhang’s studio through the linghux Wandering Soul.'
   const pageUrl = `${SITE_URL}/mail-club`
   const jsonLd = buildBreadcrumbJsonLd([
     { name: 'Home', url: '/' },
@@ -17,7 +17,7 @@ export default function MailClub() {
         description={pageDescription}
         url={pageUrl}
         image="/images/about1.jpg"
-        keywords="linghux Mail Club, Wendy Zhang artist newsletter, watercolor art community, artist mail club"
+        keywords="The Wandering Soul, linghux Mailclub, Wendy Zhang artist newsletter, watercolor art community, artist Wandering Soul"
         jsonLd={jsonLd}
       />
       <section className="mail-club-page">
@@ -28,7 +28,7 @@ export default function MailClub() {
           />
           <div className="mail-club-hero-overlay">
             <p className="mail-club-eyebrow">A piece of tranquility in your mailbox</p>
-            <h1>Mail Club</h1>
+            <h1>The Wandering Soul</h1>
             <div className="mail-club-signup">
               <p className="mail-club-signup-instructions">
                 Choose the subscription for your shipping destination:
@@ -57,13 +57,13 @@ export default function MailClub() {
     
               <div className="mail-club-content">
               <header>
-            <h2>LINGHUX Mailclub December Edition</h2>
+            <h2>January Edition: Echoes of the 1900s</h2>
           </header>
          <img
-          className="mail-club-december"
-          src="/images/mailclub-dec.jpg"
-          alt="December mailclub"
-          title="December mailclub"
+          className="mail-club"
+          src="/images/mailclub-jan.jpg"
+          alt="January mailclub"
+          title="January mailclub"
         />
         </div>
 
@@ -77,7 +77,7 @@ export default function MailClub() {
             Maybe you’re craving a slower rhythm. A little time each month that isn’t about chasing, producing, or keeping up, just you, a brush, and making a painting.          
           </p>
           <p>
-            The Mail Club is for you. Each month, an envelope arrives at your door, put together by hand, to help you come back to that calm.
+            The Wandering Soul is for you. Each month, an envelope arrives at your door, put together by hand, to help you come back to that calm.
           </p>
           <p>Each month, your envelope holds:</p>
           <ul>
