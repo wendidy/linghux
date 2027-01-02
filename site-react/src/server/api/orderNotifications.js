@@ -35,6 +35,7 @@ function buildOrderEmailText(order) {
   return [
     'New artwork order received',
     '',
+    order.notificationError ? `ALERT: ${order.notificationError}` : '',
     `Order ID: ${order.id}`,
     `Payment status: ${order.paymentStatus || 'unknown'}`,
     `Total: ${formatCurrency(order.amountTotal, order.currency)}`,

@@ -16,31 +16,49 @@ function normalizeAddress(address) {
 function normalizeLineItems(lineItems, orderId) {
   const items = Array.isArray(lineItems?.data) ? lineItems.data : []
 
-  return items.map((lineItem, index) => {
-    const price = typeof lineItem.price === 'string' ? null : lineItem.price
-    const product =
-      price && price.product && typeof price.product !== 'string'
-        ? price.product
-        : null
+  return items
+    .filter((lineItem) => {
+      const price = typeof lineItem.price === 'string' ? null : lineItem.price
+      const product = price?.product && typeof price.product === 'object' ? price.product : null
+      return !['gelato', 'studio'].includes(product?.metadata?.linghux_shipping)
+    })
+    .map((lineItem, index) => {
+      const price = typeof lineItem.price === 'string' ? null : lineItem.price
+      const product =
+        price && price.product && typeof price.product !== 'string'
+          ? price.product
+          : null
 
-    return {
-      id: lineItem.id || `${orderId}:${index + 1}`,
-      priceId: typeof lineItem.price === 'string' ? lineItem.price : price?.id || null,
-      productId: product?.id || (typeof price?.product === 'string' ? price.product : null),
-      title: lineItem.description || product?.name || 'Artwork order item',
-      quantity: Number.isInteger(lineItem.quantity) && lineItem.quantity > 0 ? lineItem.quantity : 1,
-      unitAmount: typeof price?.unit_amount === 'number' ? price.unit_amount : null,
-      amountSubtotal: typeof lineItem.amount_subtotal === 'number' ? lineItem.amount_subtotal : null,
-      amountTotal: typeof lineItem.amount_total === 'number' ? lineItem.amount_total : null,
-      currency: lineItem.currency || price?.currency || null,
-      productMetadata: product?.metadata || null,
-    }
-  })
+      return {
+        id: lineItem.id || `${orderId}:${index + 1}`,
+        priceId: typeof lineItem.price === 'string' ? lineItem.price : price?.id || null,
+        productId: product?.id || (typeof price?.product === 'string' ? price.product : null),
+        title: lineItem.description || product?.name || 'Artwork order item',
+        quantity: Number.isInteger(lineItem.quantity) && lineItem.quantity > 0 ? lineItem.quantity : 1,
+        unitAmount: typeof price?.unit_amount === 'number' ? price.unit_amount : null,
+        amountSubtotal: typeof lineItem.amount_subtotal === 'number' ? lineItem.amount_subtotal : null,
+        amountTotal: typeof lineItem.amount_total === 'number' ? lineItem.amount_total : null,
+        currency: lineItem.currency || price?.currency || null,
+        productMetadata: product?.metadata || null,
+      }
+    })
 }
 
 function buildOrderRecord(session, items) {
   const customerDetails = session.customer_details || {}
-  const shippingDetails = session.shipping_details || {}
+  const paymentIntentShipping = session.shipping?.address
+    ? {
+        name: session.shipping.name,
+        phone: session.shipping.phone,
+        address: session.shipping.address,
+      }
+    : null
+  const shippingDetails = session.shipping_details?.address
+    ? session.shipping_details
+    : session.collected_information?.shipping_details
+      || paymentIntentShipping
+      || session.shipping_details
+      || {}
 
   return {
     id: session.id,
@@ -54,7 +72,17 @@ function buildOrderRecord(session, items) {
     shippingAddress: normalizeAddress(shippingDetails.address),
     billingAddress: normalizeAddress(customerDetails.address),
     currency: session.currency || items[0]?.currency || null,
-    amountSubtotal: typeof session.amount_subtotal === 'number' ? session.amount_subtotal : null,
+    amountSubtotal: typeof session.amount_subtotal === 'number'
+      ? session.amount_subtotal - (
+          session.metadata?.gelato_shipping_line_item === '1'
+            ? Number.parseInt(session.metadata?.gelato_shipping_cents || '0', 10) || 0
+            : 0
+        ) - (
+          session.metadata?.studio_shipping_line_item === '1'
+            ? Number.parseInt(session.metadata?.studio_shipping_cents || '0', 10) || 0
+            : 0
+        )
+      : null,
     amountTotal: typeof session.amount_total === 'number' ? session.amount_total : null,
     paymentStatus: session.payment_status || null,
     items,

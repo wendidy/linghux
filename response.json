@@ -1,0 +1,694 @@
+{
+  "products": [
+    {
+      "id": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+      "storeId": "93544abe-8e8c-41bd-976b-11a5ccd0cbd7",
+      "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+      "externalId": null,
+      "title": "Dakota Ridge Park",
+      "description": "<p>How do you recognize beauty in everyday life? That's a question we should all ask ourselves, to appreciate the things we take for granted and feel at peace with our surroundings. What did I see in the playground in an \"uneventful\" day? A swing set that offered joy to children with trees breathing quietly overhead, in a beautiful happy afternoon.</p>\n<ul>\n    <li><b>Location: </b>Boulder, Colorado, USA</li>\n    <li><strong>Paper: </strong>Matte 200 gsm (80 lb) cotton paper</li></ul>",
+      "previewUrl": "https://gelato-api-live.s3.eu-west-1.amazonaws.com/ecommerce/store_product_image/ed49f5e6-8857-4e00-8e9c-ed1042403e34/preview?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA3QM3COBP5QN4IUGA%2F20261210%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261210T170309Z&X-Amz-SignedHeaders=host&X-Amz-Expires=86400&X-Amz-Signature=e551ea8c8698eab4fbbd068a12db6d0e3980ad7c7e15eb948066aa73aa4e8d1d",
+      "externalPreviewUrl": "",
+      "externalThumbnailUrl": "",
+      "isReadyToPublish": true,
+      "publishedAt": null,
+      "createdAt": "2026-12-10T03:13:41+0000",
+      "updatedAt": "2026-12-10T16:59:35+0000",
+      "previewFileType": "jpeg",
+      "productVariantPreviewScene": "8f9a231d-1f7e-4866-89ee-56ec730a8d97",
+      "variants": [
+        {
+          "id": "cadbac8e-b61b-4ab9-8f04-ad8ad68feb54",
+          "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "title": "30x45 cm / 12x18″ - Vertical",
+          "externalId": null,
+          "connectionStatus": "connected",
+          "isHidden": false,
+          "productUid": "flat_300x450-mm-12x18-inch_200-gsm-80lb-uncoated_4-0_ver"
+        },
+        {
+          "id": "11f3d486-2598-43bf-9f0c-43aee6c38cc2",
+          "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "title": "30x40 cm / 12x16″ - Vertical",
+          "externalId": null,
+          "connectionStatus": "connected",
+          "isHidden": false,
+          "productUid": "flat_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver"
+        },
+        {
+          "id": "7812c817-83fc-4004-a6ea-1142b34dd6de",
+          "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "title": "13x18 cm / 5x7″ - Vertical",
+          "externalId": null,
+          "connectionStatus": "connected",
+          "isHidden": false,
+          "productUid": "flat_130x180-mm-5r_200-gsm-80lb-uncoated_4-0_ver"
+        }
+      ],
+      "productVariantOptions": [
+        {
+          "name": "Size",
+          "values": [
+            "13x18 cm / 5x7″",
+            "30x40 cm / 12x16″",
+            "30x45 cm / 12x18″"
+          ]
+        }
+      ],
+      "collectionsIds": [],
+      "tags": [],
+      "status": "active",
+      "productImages": [],
+      "metadata": [
+        {
+          "id": "e28fb347-75d6-4dff-b73d-0c93353b5ba6",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "previewFileType",
+          "value": "jpeg",
+          "isExternal": false
+        },
+        {
+          "id": "3bbf0223-5291-4ad4-9ace-7d17e2715868",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "previewScenes",
+          "value": "[\"8f9a231d-1f7e-4866-89ee-56ec730a8d97\"]",
+          "isExternal": false
+        },
+        {
+          "id": "47bffa50-6c18-47c7-83d7-4583075cba3d",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "videoMockups",
+          "value": "[]",
+          "isExternal": false
+        },
+        {
+          "id": "ab8bb886-0a87-411a-aabb-bf1389ad6e35",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "primaryPreviewScene",
+          "value": "8f9a231d-1f7e-4866-89ee-56ec730a8d97",
+          "isExternal": false
+        },
+        {
+          "id": "efe4c83c-2d0d-40f7-a493-207de7aca560",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "primaryPreviewProductVariantKey",
+          "value": "flat_130x180-mm-5r_200-gsm-80lb-uncoated_4-0_ver",
+          "isExternal": false
+        },
+        {
+          "id": "303bc4f4-74d9-42c2-96fe-127fbe158664",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishImmediately",
+          "value": "false",
+          "isExternal": false
+        },
+        {
+          "id": "eae9d8b5-3e77-483a-b1f3-8245396e8c16",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishWithFreeShipping",
+          "value": "false",
+          "isExternal": false
+        },
+        {
+          "id": "c1b3e9e7-f7dc-4a21-86ef-90a63a118e3c",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishScopes",
+          "value": "[\"product\",\"variants\",\"images\",\"videos\",\"prices\"]",
+          "isExternal": false
+        },
+        {
+          "id": "b0b1917f-0bc7-44fc-8ac6-5403efa0ee0b",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishMode",
+          "value": "create_product",
+          "isExternal": false
+        },
+        {
+          "id": "b4d342c8-2d11-4890-b1ae-54b404ef3116",
+          "productId": "7eb575a0-26f9-4974-ab64-a9d37c2eda86",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "usedStandardMockup",
+          "value": "1",
+          "isExternal": false
+        }
+      ],
+      "handle": null,
+      "publishingErrorCode": null,
+      "publishingDetailsFlags": [],
+      "hasDraft": false,
+      "isFreeShipping": false,
+      "publishingErrorDetails": null,
+      "productVideos": [],
+      "templateName": "",
+      "parentTemplateId": "",
+      "priceUpdatedAt": null,
+      "productVariantAttributes": [
+        {
+          "name": "Size",
+          "values": [
+            {
+              "value": "13x18 cm / 5x7″",
+              "keys": [
+                {
+                  "name": "formatsize",
+                  "value": "13x18 cm / 5x7″",
+                  "type": "physical"
+                }
+              ]
+            },
+            {
+              "value": "30x40 cm / 12x16″",
+              "keys": [
+                {
+                  "name": "formatsize",
+                  "value": "30x40 cm / 12x16″",
+                  "type": "physical"
+                }
+              ]
+            },
+            {
+              "value": "30x45 cm / 12x18″",
+              "keys": [
+                {
+                  "name": "formatsize",
+                  "value": "30x45 cm / 12x18″",
+                  "type": "physical"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "personalizationSettings": null,
+      "productType": null,
+      "vendor": null,
+      "hasPersonalizableVariants": false,
+      "hasCustomSizeVariants": false,
+      "errors": [],
+      "publishingProgress": null,
+      "isPreOrder": false,
+      "preOrderShipByDate": null,
+      "externalProductStatus": null,
+      "preOrderReleaseOnStock": false
+    },
+    {
+      "id": "e1472a2f-be80-4b5c-8628-70396319d743",
+      "storeId": "93544abe-8e8c-41bd-976b-11a5ccd0cbd7",
+      "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+      "externalId": null,
+      "title": "Bourton-on-the-Water",
+      "description": "<p>It was a peaceful, sunny day during my graduation trip to England, the Coltwolds looked like a dream from centuries ago. Some sheeps were grazing on the farm, and some were laying down in a circle underneath the giant trees avoiding the sun. My friend and I parted ways to wander separately. I chose a bench beside the river and captured the history of this old town, listening to the water flowing. My most cherished encounter: a father urging his daughter for five whole minutes to watch me paint, while she remained entirely unmoved and longed to be anywhere else.</p>\n<ul>\n    <li><b>Location: </b>Bourton-on-the-Water, England</li>\n    <li><strong>Paper: </strong>Matte 200 gsm (80 lb) cotton paper</li></ul>",
+      "previewUrl": "https://gelato-api-live.s3.eu-west-1.amazonaws.com/ecommerce/store_product_image/e76b09fc-e4b8-43b9-be82-8c6ce1b9f209/preview?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA3QM3COBP5QN4IUGA%2F20261210%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261210T170309Z&X-Amz-SignedHeaders=host&X-Amz-Expires=86400&X-Amz-Signature=c055ac8d9756c38dfa9ed6f592bf936889f393c85ec2e8a57b4aeb20d662cd73",
+      "externalPreviewUrl": "",
+      "externalThumbnailUrl": "",
+      "isReadyToPublish": true,
+      "publishedAt": null,
+      "createdAt": "2026-11-19T02:21:08+0000",
+      "updatedAt": "2026-12-10T17:00:27+0000",
+      "previewFileType": "jpeg",
+      "productVariantPreviewScene": "8f9a231d-1f7e-4866-89ee-56ec730a8d97",
+      "variants": [
+        {
+          "id": "f1e55381-83aa-40e6-a432-c4a3c40ff86d",
+          "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "title": "20x25 cm / 8x10″ - Vertical",
+          "externalId": null,
+          "connectionStatus": "connected",
+          "isHidden": false,
+          "productUid": "flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver"
+        },
+        {
+          "id": "d3b7f7ec-e175-42e1-9c0c-aaff1b6ef67b",
+          "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "title": "13x18 cm / 5x7″ - Vertical",
+          "externalId": null,
+          "connectionStatus": "connected",
+          "isHidden": false,
+          "productUid": "flat_130x180-mm-5r_200-gsm-80lb-uncoated_4-0_ver"
+        }
+      ],
+      "productVariantOptions": [
+        {
+          "name": "Size",
+          "values": [
+            "13x18 cm / 5x7″",
+            "20x25 cm / 8x10″"
+          ]
+        }
+      ],
+      "collectionsIds": [],
+      "tags": [],
+      "status": "active",
+      "productImages": [],
+      "metadata": [
+        {
+          "id": "4aa751cc-038a-4e87-b4e1-35eefca51409",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "previewFileType",
+          "value": "jpeg",
+          "isExternal": false
+        },
+        {
+          "id": "3616ae12-b6e4-4525-b0a4-34abda012786",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "previewScenes",
+          "value": "[\"8f9a231d-1f7e-4866-89ee-56ec730a8d97\"]",
+          "isExternal": false
+        },
+        {
+          "id": "e5e79d10-4337-482f-810a-9782f743672a",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "videoMockups",
+          "value": "[]",
+          "isExternal": false
+        },
+        {
+          "id": "d6234eb7-4638-42dc-b924-d6b0fc8c69e1",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "primaryPreviewScene",
+          "value": "8f9a231d-1f7e-4866-89ee-56ec730a8d97",
+          "isExternal": false
+        },
+        {
+          "id": "c7682d3a-78ef-4ee7-8401-20f71b23edb8",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "primaryPreviewProductVariantKey",
+          "value": "flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver",
+          "isExternal": false
+        },
+        {
+          "id": "b7987c95-2a2d-4473-ab14-a59c7767bc3a",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishImmediately",
+          "value": "false",
+          "isExternal": false
+        },
+        {
+          "id": "ed194fcb-4055-4b79-adfc-70031c93db1b",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishWithFreeShipping",
+          "value": "false",
+          "isExternal": false
+        },
+        {
+          "id": "df098aac-414d-4fc8-ae90-b8f7704edc30",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishScopes",
+          "value": "[\"product\",\"variants\",\"images\",\"videos\",\"prices\"]",
+          "isExternal": false
+        },
+        {
+          "id": "6cbff1fa-c22f-4a36-a473-3a79d677ee05",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishMode",
+          "value": "create_product",
+          "isExternal": false
+        },
+        {
+          "id": "46dfc521-c87c-479e-ad73-d45e708babf6",
+          "productId": "e1472a2f-be80-4b5c-8628-70396319d743",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "usedStandardMockup",
+          "value": "1",
+          "isExternal": false
+        }
+      ],
+      "handle": null,
+      "publishingErrorCode": null,
+      "publishingDetailsFlags": [],
+      "hasDraft": false,
+      "isFreeShipping": false,
+      "publishingErrorDetails": null,
+      "productVideos": [],
+      "templateName": "",
+      "parentTemplateId": "",
+      "priceUpdatedAt": null,
+      "productVariantAttributes": [
+        {
+          "name": "Size",
+          "values": [
+            {
+              "value": "13x18 cm / 5x7″",
+              "keys": [
+                {
+                  "name": "formatsize",
+                  "value": "13x18 cm / 5x7″",
+                  "type": "physical"
+                }
+              ]
+            },
+            {
+              "value": "20x25 cm / 8x10″",
+              "keys": [
+                {
+                  "name": "formatsize",
+                  "value": "20x25 cm / 8x10″",
+                  "type": "physical"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "personalizationSettings": null,
+      "productType": null,
+      "vendor": null,
+      "hasPersonalizableVariants": false,
+      "hasCustomSizeVariants": false,
+      "errors": [],
+      "publishingProgress": null,
+      "isPreOrder": false,
+      "preOrderShipByDate": null,
+      "externalProductStatus": null,
+      "preOrderReleaseOnStock": false
+    },
+    {
+      "id": "2582f679-47fb-4aae-8130-0610baf58534",
+      "storeId": "93544abe-8e8c-41bd-976b-11a5ccd0cbd7",
+      "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+      "externalId": null,
+      "title": "Dream Lake",
+      "description": "<p>It was the first time I set foot in Rocky Mountain National Park — a place that would later become my refuge for two years. Sitting beside the lake, I watched clouds veil the sun and bring down the snowflakes of September, accompanied by a group of chipmunks awaiting their familiar feast. It felt like slipping into a dream just like its name.</p>\n<ul>\n    <li><b>Location: </b>Rocky Mountain National Park, Colorado, USA</li>\n    <li><strong>Paper: </strong>Matte 200 gsm (80 lb) cotton paper</li></ul>",
+      "previewUrl": "https://gelato-api-live.s3.eu-west-1.amazonaws.com/ecommerce/store_product_image/f2196f75-b61d-4274-a8e8-e4bd148bac09/preview?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA3QM3COBP5QN4IUGA%2F20261210%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261210T170309Z&X-Amz-SignedHeaders=host&X-Amz-Expires=86400&X-Amz-Signature=1c44615a1a1005d8e678afcccc5e2573ce6e7e09d29897dfcf1eff44af7766e6",
+      "externalPreviewUrl": "",
+      "externalThumbnailUrl": "",
+      "isReadyToPublish": true,
+      "publishedAt": null,
+      "createdAt": "2026-11-18T17:04:06+0000",
+      "updatedAt": "2026-12-10T17:03:02+0000",
+      "previewFileType": "jpeg",
+      "productVariantPreviewScene": "8f9a231d-1f7e-4866-89ee-56ec730a8d97",
+      "variants": [
+        {
+          "id": "eb67eac0-d0b1-48ec-a292-194278230bdf",
+          "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "title": "30x40 cm / 12x16″ - Vertical",
+          "externalId": null,
+          "connectionStatus": "connected",
+          "isHidden": false,
+          "productUid": "flat_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver"
+        },
+        {
+          "id": "3a42531e-0ddb-4dd4-8dea-e3e4151eb949",
+          "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "title": "40x50 cm / 16x20″ - Vertical",
+          "externalId": null,
+          "connectionStatus": "connected",
+          "isHidden": false,
+          "productUid": "flat_400x500-mm-16x20-inch_200-gsm-80lb-uncoated_4-0_ver"
+        },
+        {
+          "id": "12c7a25c-fc03-43d0-bc3e-2c1beb5eb700",
+          "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "title": "20x25 cm / 8x10″ - Vertical",
+          "externalId": null,
+          "connectionStatus": "connected",
+          "isHidden": false,
+          "productUid": "flat_200x250-mm-8x10-inch_200-gsm-80lb-uncoated_4-0_ver"
+        },
+        {
+          "id": "83797a8b-c598-4d13-a0b2-f31a6840dcb2",
+          "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "title": "30x45 cm / 12x18″ - Vertical",
+          "externalId": null,
+          "connectionStatus": "connected",
+          "isHidden": false,
+          "productUid": "flat_300x450-mm-12x18-inch_200-gsm-80lb-uncoated_4-0_ver"
+        },
+        {
+          "id": "b5b90b98-48f5-4b64-961e-395333ca6c0a",
+          "clientId": "d0c7e514-5517-400a-9ddf-c12a5b98ff2d",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "title": "60x90 cm / 24x36″ - Vertical",
+          "externalId": null,
+          "connectionStatus": "connected",
+          "isHidden": false,
+          "productUid": "flat_600x900-mm-24x36-inch_200-gsm-80lb-uncoated_4-0_ver"
+        }
+      ],
+      "productVariantOptions": [
+        {
+          "name": "Size",
+          "values": [
+            "20x25 cm / 8x10″",
+            "30x40 cm / 12x16″",
+            "30x45 cm / 12x18″",
+            "40x50 cm / 16x20″",
+            "60x90 cm / 24x36″"
+          ]
+        }
+      ],
+      "collectionsIds": [],
+      "tags": [],
+      "status": "active",
+      "productImages": [],
+      "metadata": [
+        {
+          "id": "2a5e4757-6527-4719-acf6-d8628ad9bed4",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "previewFileType",
+          "value": "jpeg",
+          "isExternal": false
+        },
+        {
+          "id": "c8f13f7f-419d-4004-9765-bd9bf3cde490",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "previewScenes",
+          "value": "[\"8f9a231d-1f7e-4866-89ee-56ec730a8d97\"]",
+          "isExternal": false
+        },
+        {
+          "id": "3776c28a-80e2-40d6-b504-7473d9d18554",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "videoMockups",
+          "value": "[]",
+          "isExternal": false
+        },
+        {
+          "id": "06e2eab4-2077-491f-a260-32168a571cab",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "primaryPreviewScene",
+          "value": "8f9a231d-1f7e-4866-89ee-56ec730a8d97",
+          "isExternal": false
+        },
+        {
+          "id": "9edd7cac-9a0d-457c-b3c9-4f3c0f16f5b1",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "primaryPreviewProductVariantKey",
+          "value": "flat_600x900-mm-24x36-inch_200-gsm-80lb-uncoated_4-0_ver",
+          "isExternal": false
+        },
+        {
+          "id": "6af6b528-fe75-4cfb-aedf-d0356f58f2f7",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishImmediately",
+          "value": "false",
+          "isExternal": false
+        },
+        {
+          "id": "4c454419-afd9-4d3a-a664-1a688acad29d",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishWithFreeShipping",
+          "value": "false",
+          "isExternal": false
+        },
+        {
+          "id": "0d8b62bb-dba5-4dcc-9f80-8bd4ecaab2b6",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "usedStandardMockup",
+          "value": "1",
+          "isExternal": false
+        },
+        {
+          "id": "c1adaab0-1abd-40e5-8180-46f903703745",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishScopes",
+          "value": "[\"product\",\"variants\",\"images\",\"videos\",\"prices\"]",
+          "isExternal": false
+        },
+        {
+          "id": "81023725-2339-45f9-9395-455b972f4958",
+          "productId": "2582f679-47fb-4aae-8130-0610baf58534",
+          "variantId": null,
+          "imageId": null,
+          "videoId": null,
+          "key": "publishMode",
+          "value": "bulk_edit",
+          "isExternal": false
+        }
+      ],
+      "handle": null,
+      "publishingErrorCode": null,
+      "publishingDetailsFlags": [],
+      "hasDraft": false,
+      "isFreeShipping": false,
+      "publishingErrorDetails": null,
+      "productVideos": [],
+      "templateName": "",
+      "parentTemplateId": "",
+      "priceUpdatedAt": null,
+      "productVariantAttributes": [
+        {
+          "name": "Size",
+          "values": [
+            {
+              "value": "20x25 cm / 8x10″",
+              "keys": [
+                {
+                  "name": "formatsize",
+                  "value": "20x25 cm / 8x10″",
+                  "type": "physical"
+                }
+              ]
+            },
+            {
+              "value": "30x40 cm / 12x16″",
+              "keys": [
+                {
+                  "name": "formatsize",
+                  "value": "30x40 cm / 12x16″",
+                  "type": "physical"
+                }
+              ]
+            },
+            {
+              "value": "30x45 cm / 12x18″",
+              "keys": [
+                {
+                  "name": "formatsize",
+                  "value": "30x45 cm / 12x18″",
+                  "type": "physical"
+                }
+              ]
+            },
+            {
+              "value": "40x50 cm / 16x20″",
+              "keys": [
+                {
+                  "name": "formatsize",
+                  "value": "40x50 cm / 16x20″",
+                  "type": "physical"
+                }
+              ]
+            },
+            {
+              "value": "60x90 cm / 24x36″",
+              "keys": [
+                {
+                  "name": "formatsize",
+                  "value": "60x90 cm / 24x36″",
+                  "type": "physical"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "personalizationSettings": null,
+      "productType": null,
+      "vendor": null,
+      "hasPersonalizableVariants": false,
+      "hasCustomSizeVariants": false,
+      "errors": [],
+      "publishingProgress": null,
+      "isPreOrder": false,
+      "preOrderShipByDate": null,
+      "externalProductStatus": null,
+      "preOrderReleaseOnStock": false
+    }
+  ]
+}

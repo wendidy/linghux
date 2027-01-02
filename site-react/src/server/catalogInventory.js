@@ -42,6 +42,11 @@ export function catalogCategoryFor(identity) {
   return resolveArtworkCategory({ id: identity?.id, itemId: identity?.itemId })
 }
 
+export function catalogFulfillmentFor(identity) {
+  const category = resolveArtworkCategory(identity)
+  return category === ARTWORK_CATEGORIES.openEditionPrints ? 'gelato' : 'studio'
+}
+
 export function isOriginalInventoryItem(identity) {
   return resolveArtworkCategory(identity) === ARTWORK_CATEGORIES.originals
 }

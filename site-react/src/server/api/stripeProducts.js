@@ -92,19 +92,15 @@ function serializePrice(itemId, price) {
 
 // itemIds can be: ["artworkId", "artworkId:category:size", ...]
 // For limited/open edition prints, expect keys like "artworkId:category:size"
-// For Stripe product lookup, extract just "category:size" for open edition prints
+// Open edition price names in Stripe use the Gelato prefix plus category and size.
 function extractSearchId(itemId) {
-  // If it looks like "id:category:size", extract "category:size" for open edition prints
-  if (itemId && itemId.includes(':')) {
-    const parts = itemId.split(':')
-    if (parts.length === 3) {
-      const category = parts[1]
-      const size = parts[2]
-      // For open edition prints, search by category:size only
-      if (category === 'open-edition-prints') {
-        return `${category}:${size}`
-      }
-    }
+  if (typeof itemId !== 'string') return itemId
+  const parts = itemId.split(':')
+  if (parts.length === 2 && parts[0] === 'open-edition-prints') {
+    return `Gelato:${itemId}`
+  }
+  if (parts.length === 3 && parts[1] === 'open-edition-prints') {
+    return `Gelato:${parts[1]}:${parts[2]}`
   }
   return itemId
 }
@@ -115,16 +111,17 @@ export async function fetchProductsByItemIds(stripe, itemIds) {
   const { productCache, productRequests } = cacheFor(stripe)
   const entries = await Promise.all(
     uniqueIds.map(async (itemId) => {
-      const cached = cachedValue(productCache, itemId)
+      const lookupKey = extractSearchId(itemId)
+      const cached = cachedValue(productCache, lookupKey)
       if (cached !== undefined) return [itemId, cached]
-      if (productRequests.has(itemId)) return [itemId, await productRequests.get(itemId)]
+      if (productRequests.has(lookupKey)) {
+        return [itemId, await productRequests.get(lookupKey)]
+      }
 
-      // For open edition prints, search by category:size instead of full variant ID
-      const searchId = extractSearchId(itemId)
-      const request = findProductByName(stripe, searchId)
-        .then((product) => cacheValue(productCache, itemId, product))
-        .finally(() => productRequests.delete(itemId))
-      productRequests.set(itemId, request)
+      const request = findProductByName(stripe, lookupKey)
+        .then((product) => cacheValue(productCache, lookupKey, product))
+        .finally(() => productRequests.delete(lookupKey))
+      productRequests.set(lookupKey, request)
       const product = await request
       return [itemId, product]
     })
@@ -137,7 +134,7 @@ export async function fetchPricesByItemIds(stripe, itemIds) {
   const { priceCache, priceRequests } = cacheFor(stripe)
   const entries = await Promise.all(
     Array.from(productsByItemId.entries()).map(async ([itemId, product]) => {
-      const cacheKey = `USD:${itemId}`
+      const cacheKey = `USD:${extractSearchId(itemId)}`
       const cached = cachedValue(priceCache, cacheKey)
       if (cached !== undefined) return [itemId, { product, price: cached }]
       if (priceRequests.has(cacheKey)) {
@@ -159,7 +156,7 @@ export async function fetchPricesByItemIdsAndCurrency(stripe, itemIds, currency 
   const { priceCache, priceRequests } = cacheFor(stripe)
   const entries = await Promise.all(
     Array.from(productsByItemId.entries()).map(async ([itemId, product]) => {
-      const cacheKey = `${currency.toUpperCase()}:${itemId}`
+      const cacheKey = `${currency.toUpperCase()}:${extractSearchId(itemId)}`
       const cached = cachedValue(priceCache, cacheKey)
       if (cached !== undefined) return [itemId, { product, price: cached }]
       if (priceRequests.has(cacheKey)) {

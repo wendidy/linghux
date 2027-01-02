@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { sendOrderNotification } from '../orderNotifications.js'
+import { sendOrderNotification } from '../../src/server/api/orderNotifications.js'
 
 // Mock fetch globally
 global.fetch = vi.fn()

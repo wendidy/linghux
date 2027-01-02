@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../db.js', () => ({
+vi.mock('../../src/server/api/db.js', () => ({
   withClient: vi.fn(),
 }))
 
 import handler from '../mail-club-waitlist.js'
-import { withClient } from '../db.js'
+import { withClient } from '../../src/server/api/db.js'
 
 describe('Mail Club waitlist API handler', () => {
   let req
